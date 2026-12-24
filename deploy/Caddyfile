@@ -1,0 +1,21 @@
+{$BLOG_DOMAIN}, www.{$BLOG_DOMAIN} {
+	encode zstd gzip
+
+	root * /srv/blog
+
+	basic_auth {
+		blog $2a$14$uuiJswQGzgbUDk8.wNvqK.9EaZ3buk4v8Bf.LAeCqqw1FrUwg7ipK
+	}
+
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+
+	file_server
+
+	log {
+		output stderr
+		format console
+	}
+}
