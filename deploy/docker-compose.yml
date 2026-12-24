@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
     environment:
       - BLOG_DOMAIN=${BLOG_DOMAIN}
+      - OLD_DOMAIN=${OLD_DOMAIN}
     ports:
       - "80:80"
       - "443:443"

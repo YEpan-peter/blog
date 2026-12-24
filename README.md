@@ -35,18 +35,17 @@ summary: "一句话摘要，会显示在列表和搜索结果里。"
 
 注意：`date` 不能晚于当前时间，否则 Hugo 默认不生成这篇文章（未来文章）。草稿保持 `draft: true` 也不会发布。
 
-## 换域名
+## 换域名（当前：`panye.blog`；旧域名 `jiexiaomi.cn` 301 跳转到新域名）
 
-1. 把新域名的 DNS A 记录解析到本机 IP，并确认 `www` 也指向它。
-2. 修改 `deploy/.env` 里的 `BLOG_DOMAIN=新域名`。
+1. 把新域名的 DNS 配好：`@` 的 A 记录指向本机 IP `<VPS_IP>`，`www` 做 CNAME 到根域名（或同样加 A 记录）。用 Cloudflare 的话代理要关闭（灰云 / DNS only），否则证书申请会被挡。
+2. 修改 `deploy/.env`：`BLOG_DOMAIN=新域名`；`OLD_DOMAIN=旧域名`（旧域名的所有路径会 301 到新域名；不再需要就删掉这行并删 Caddyfile 里对应块）。
 3. 执行 `./deploy.sh`，然后 `cd deploy && docker compose up -d --force-recreate`。
-4. Caddy 会自动申请新域名证书（80/443 需对外可达）。
+4. DNS 生效后 Caddy 会自动申请新域名证书（失败每 60 秒重试一次，不用手动干预）。
 
 ## 访问控制
 
-- 用户名 `blog`，密码见 `/root/.blog-credentials`（root 私有，600 权限）。
-- 改密码：`docker run --rm caddy:2-alpine caddy hash-password --plaintext '新密码'`，
-  把输出替换到 `deploy/Caddyfile` 的 `blog` 后面，再 `cd deploy && docker compose up -d --force-recreate`。
+- 当前**无密码**，知道域名就能看；页面仍带 `X-Robots-Tag: noindex, nofollow`，不会被搜索引擎收录。
+- 想重新加密码：`docker run --rm caddy:2-alpine caddy hash-password --plaintext '新密码'`，在 `deploy/Caddyfile` 的站点块里加回 `basic_auth { blog <上一步的输出> }`，再 `cd deploy && docker compose up -d --force-recreate`。
 
 ## 容器
 
