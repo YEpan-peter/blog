@@ -1,0 +1,9 @@
+{{- /* 头彩蛋：给爱看控制台的人留句话 */ -}}
+<script>
+(function () {
+    var host = '{{ (urls.Parse site.BaseURL).Host }}';
+    var style = 'padding:2px 8px;border-radius:4px;background:#0d1117;color:#7ee787;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px';
+    console.log('%c>_ ' + host, style);
+    console.log('%c在控制台里翻东西？看来你也是爱折腾的人。\n首页那个终端可以点一下重播，摸鱼的话去 {{ "game/" | relURL }} 打 Bug。', 'color:#8b949e;font-size:12px');
+})();
+</script>

@@ -1,13 +1,17 @@
 # 博客使用说明
 
-Hugo + PaperMod 静态博客，Caddy（Docker）提供 HTTPS 和访问密码保护。
+Hugo + PaperMod 静态博客，Caddy（Docker）提供 HTTPS。首页有终端打字机、学习统计、页脚每日一句、404 彩蛋和「打 Bug」小游戏（见文末）。
 
 ## 目录
 
 - `content/posts/` — 文章（Markdown）
+- `content/game.md` — 小游戏页面的标题和描述
 - `hugo.toml` — 站点配置（标题、菜单、主题参数）
-- `deploy/Caddyfile` — 反向代理 / 访问密码
-- `deploy/.env` — 域名（`BLOG_DOMAIN`）
+- `layouts/` — 自定义模板：首页终端（`_partials/home_info.html`）、游戏页（`game.html`）、404（`404.html`）、页脚彩蛋（`_partials/extend_footer.html`）、控制台彩蛋（`_partials/extend_head.html`）
+- `assets/css/extended/custom.css` — 所有自定义样式（终端、统计卡、游戏、404）
+- `static/avatar.svg` — 站点头像 / favicon
+- `deploy/Caddyfile` — 反向代理 / 404 处理
+- `deploy/.env` — 域名（`BLOG_DOMAIN`、`OLD_DOMAIN`）
 - `deploy.sh` — 构建脚本
 - `public/` — 构建产物（Caddy 直接托管，自动生成，勿手改）
 
@@ -56,3 +60,19 @@ docker compose restart        # 重启
 docker logs blog-caddy        # 查看日志
 docker compose down           # 停止
 ```
+
+注意：`deploy/Caddyfile` 是单文件挂载进容器的，改过之后 `caddy reload` 读到的还是旧文件（inode 变了），要 `docker compose up -d --force-recreate` 或 `docker restart blog-caddy` 才生效。只改文章、模板、CSS 时只需要 `./deploy.sh`，不用动容器。
+
+## 首页与彩蛋（想改哪里）
+
+| 想改什么 | 改哪里 |
+|---|---|
+| 终端里的命令和输出 | `layouts/_partials/home_info.html` 里的 `script` 数组（无 JS 兜底的静态 HTML 同步改） |
+| 首页大标题和一句简介 | `hugo.toml` → `[params.homeInfoParams]` |
+| 学习统计（篇数 / 字数 / 天数） | 自动计算；天数用浏览器时间实时算 |
+| 页脚每日一句 | `layouts/_partials/extend_footer.html` 的 `quotes` 数组 |
+| 控制台彩蛋文案 | `layouts/_partials/extend_head.html` |
+| 打 Bug 小游戏（时长、速度、最高分键） | `layouts/game.html`：`DURATION`、`spawnDelay()`、`bugLife()`、`BEST_KEY` |
+| 404 页文案 | `layouts/404.html` |
+| 菜单里的「打 Bug」 | `hugo.toml` → `[[menu.main]]`（`identifier = 'game'`） |
+| 头像 / favicon | `static/avatar.svg` |

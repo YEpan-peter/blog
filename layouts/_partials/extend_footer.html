@@ -1,0 +1,39 @@
+{{- /* 页脚彩蛋：每日一句。每天换一句；停留超过 15 秒会自动淡入淡出轮换。 */ -}}
+<div class="foot-quote" id="foot-quote" aria-hidden="true"></div>
+<script>
+(function () {
+    var el = document.getElementById('foot-quote');
+    if (!el) return;
+    var footer = document.querySelector('footer.footer');
+    if (footer) footer.appendChild(el);
+
+    var quotes = [
+        '程序先跑起来，再谈优雅。',
+        '编译通过只是开始，能复现才算修好。',
+        'g++ 报错说上一行有问题的时候，通常真的是上一行有问题。',
+        '指针不可怕，可怕的是不知道它指向哪。',
+        '所有段错误，都是内存写给你的信，只是语气比较冲。',
+        'Linux 里没有魔法，只有还没读完的 man 手册。',
+        '今天多写一行测试，明天少熬一小时夜。',
+        '读代码的时间永远比写代码多，所以写得让人能读懂。',
+        '先把问题想清楚，再打开编辑器。',
+        '递归要想清楚什么时候停，学习也是。',
+        '版本控制救不了不提交的代码。',
+        '学得慢没关系，别停就行。'
+    ];
+
+    var i = Math.floor(Date.now() / 86400000) % quotes.length;
+    el.textContent = '// ' + quotes[i];
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    setInterval(function () {
+        el.style.opacity = '0';
+        setTimeout(function () {
+            i = (i + 1) % quotes.length;
+            el.textContent = '// ' + quotes[i];
+            el.style.opacity = '1';
+        }, 500);
+    }, 15000);
+})();
+</script>

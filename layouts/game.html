@@ -1,0 +1,211 @@
+{{- define "main" }}
+{{- $bug := `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <g stroke="#3b4048" stroke-width="2.4" stroke-linecap="round" fill="none">
+    <path d="M15 20 L7 15"/><path d="M15 26 L6 26"/><path d="M15 32 L7 37"/>
+    <path d="M33 20 L41 15"/><path d="M33 26 L42 26"/><path d="M33 32 L41 37"/>
+    <path d="M19 12 Q16 6 12 5"/><path d="M29 12 Q32 6 36 5"/>
+  </g>
+  <ellipse cx="24" cy="27" rx="12" ry="14" fill="#ef6a5a"/>
+  <path d="M24 13 V41" stroke="#c94f42" stroke-width="1.6" opacity=".55"/>
+  <circle cx="19.5" cy="24" r="2" fill="#a63a30" opacity=".8"/>
+  <circle cx="28.5" cy="24" r="2" fill="#a63a30" opacity=".8"/>
+  <circle cx="19.5" cy="32" r="2" fill="#a63a30" opacity=".8"/>
+  <circle cx="28.5" cy="32" r="2" fill="#a63a30" opacity=".8"/>
+  <circle cx="24" cy="12.5" r="6" fill="#2b2f36"/>
+  <circle cx="22" cy="11.5" r="1.4" fill="#fff"/><circle cx="26" cy="11.5" r="1.4" fill="#fff"/>
+</svg>` -}}
+
+<header class="page-header">
+    <h1>{{ .Title }}</h1>
+    {{- if .Description }}
+    <div class="post-description">{{ .Description | markdownify }}</div>
+    {{- end }}
+</header>
+
+{{- with .Content }}
+<div class="post-content md-content">{{ . }}</div>
+{{- end }}
+
+<section class="bug-game" id="bug-game" aria-label="打 Bug 小游戏">
+    <div class="bg-hud">
+        <div class="bg-stat"><span class="bg-val" id="bg-score">0</span><span class="bg-key">得分</span></div>
+        <div class="bg-stat"><span class="bg-val" id="bg-best">0</span><span class="bg-key">最高</span></div>
+        <div class="bg-stat"><span class="bg-val"><span id="bg-time">30</span>s</span><span class="bg-key">剩余时间</span></div>
+        <button class="bg-btn" id="bg-start" type="button">开始</button>
+    </div>
+    <div class="bg-board" id="bg-board">
+        {{- range seq 9 }}
+        <div class="bg-cell">
+            <button class="bg-bug" type="button" aria-label="打 Bug" tabindex="-1">{{ $bug | safeHTML }}</button>
+        </div>
+        {{- end }}
+    </div>
+    <p class="bg-tip" id="bg-tip" aria-live="polite">点「开始」，30 秒内看到 Bug 就点它。最高纪录只存在你自己的浏览器里。</p>
+</section>
+
+<script>
+(function () {
+    var root = document.getElementById('bug-game');
+    if (!root) return;
+
+    var cells = Array.prototype.slice.call(root.querySelectorAll('.bg-cell'));
+    var bugs = cells.map(function (c) { return c.querySelector('.bg-bug'); });
+    var scoreEl = document.getElementById('bg-score');
+    var bestEl = document.getElementById('bg-best');
+    var timeEl = document.getElementById('bg-time');
+    var startBtn = document.getElementById('bg-start');
+    var tipEl = document.getElementById('bg-tip');
+
+    var DURATION = 30;
+    var BEST_KEY = 'panye-bug-best';
+    var best = 0;
+    try { best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) {}
+    bestEl.textContent = best;
+
+    var running = false;
+    var score = 0;
+    var progress = 0;          // 0 → 1，随时间推进
+    var endAt = 0;
+    var spawnTimer = null;
+    var clockTimer = null;
+    var live = {};             // 格子索引 -> 消失定时器
+
+    function spawnDelay() { return Math.round(620 - progress * 260); }  // 620ms → 360ms
+    function bugLife() { return Math.round(1250 - progress * 650); }    // 1250ms → 600ms
+
+    function showBug(i, on) {
+        bugs[i].classList.toggle('on', on);
+        if (on) bugs[i].classList.remove('hit');
+    }
+
+    function clearAll() {
+        Object.keys(live).forEach(function (k) { clearTimeout(live[k]); });
+        live = {};
+        bugs.forEach(function (b) { b.classList.remove('on', 'hit'); });
+    }
+
+    function tickSpawn() {
+        if (!running) return;
+        var free = [];
+        for (var i = 0; i < cells.length; i++) if (!live[i]) free.push(i);
+        if (free.length) {
+            var n = (Math.random() < 0.35 && free.length > 1) ? 2 : 1;
+            for (var k = 0; k < n && free.length; k++) {
+                var idx = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+                (function (j) {
+                    showBug(j, true);
+                    live[j] = setTimeout(function () {
+                        delete live[j];
+                        if (running) showBug(j, false);
+                    }, bugLife());
+                })(idx);
+            }
+        }
+        spawnTimer = setTimeout(tickSpawn, spawnDelay());
+    }
+
+    // 命中音效（WebAudio 小“啵”声，首次点击时才创建，静默失败）
+    var ac = null;
+    function blip() {
+        try {
+            if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+            if (ac.state === 'suspended') ac.resume();
+            var t = ac.currentTime;
+            var o = ac.createOscillator();
+            var g = ac.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(520, t);
+            o.frequency.exponentialRampToValueAtTime(180, t + 0.08);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.07, t + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+            o.connect(g);
+            g.connect(ac.destination);
+            o.start(t);
+            o.stop(t + 0.11);
+        } catch (e) {}
+    }
+
+    function hit(i, x, y) {
+        if (!running || !live[i]) return;
+        clearTimeout(live[i]);
+        delete live[i];
+        score += 1;
+        scoreEl.textContent = score;
+
+        var b = bugs[i];
+        b.classList.remove('on');
+        b.classList.add('hit');
+
+        var pop = document.createElement('span');
+        pop.className = 'bg-pop';
+        pop.textContent = '+1';
+        var rect = cells[i].getBoundingClientRect();
+        pop.style.left = Math.max(18, Math.min(rect.width - 18, x - rect.left)) + 'px';
+        pop.style.top = Math.max(8, (y - rect.top) - 14) + 'px';
+        cells[i].appendChild(pop);
+        setTimeout(function () { pop.remove(); }, 520);
+
+        blip();
+    }
+
+    function refreshClock() {
+        var ms = Math.max(0, endAt - Date.now());
+        timeEl.textContent = Math.ceil(ms / 1000);
+        progress = 1 - ms / (DURATION * 1000);
+        if (ms <= 0) finish();
+    }
+
+    function start() {
+        clearAll();
+        clearInterval(clockTimer);
+        clearTimeout(spawnTimer);
+        running = true;
+        score = 0;
+        progress = 0;
+        scoreEl.textContent = '0';
+        timeEl.textContent = DURATION;
+        startBtn.disabled = true;
+        startBtn.textContent = '打 Bug 中…';
+        tipEl.textContent = '看到 Bug 就点它！';
+        endAt = Date.now() + DURATION * 1000;
+        clockTimer = setInterval(refreshClock, 100);
+        tickSpawn();
+    }
+
+    function finish() {
+        running = false;
+        clearAll();
+        clearInterval(clockTimer);
+        clearTimeout(spawnTimer);
+        timeEl.textContent = '0';
+        startBtn.disabled = false;
+        startBtn.textContent = '再来一局';
+        var isBest = score > best;
+        if (isBest) {
+            best = score;
+            bestEl.textContent = best;
+            try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
+        }
+        tipEl.textContent = '时间到！打到了 ' + score + ' 只 Bug' +
+            (isBest && score > 0 ? '，刷新了最高纪录！' : '。') + '写累了就来打一局。';
+    }
+
+    cells.forEach(function (c, i) {
+        c.addEventListener('pointerdown', function (ev) {
+            if (!live[i]) return;
+            ev.preventDefault();
+            hit(i, ev.clientX, ev.clientY);
+        });
+        // 键盘回车/空格触发（原生 click 的 detail 为 0）
+        bugs[i].addEventListener('click', function (ev) {
+            if (ev.detail === 0 && live[i]) {
+                var r = cells[i].getBoundingClientRect();
+                hit(i, r.left + r.width / 2, r.top + r.height / 2);
+            }
+        });
+    });
+    startBtn.addEventListener('click', start);
+})();
+</script>
+{{- end }}

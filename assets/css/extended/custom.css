@@ -1,0 +1,426 @@
+/* ============================================================
+   首页 Hero（终端打字机 + 学习统计）  /  404  /  页脚彩蛋  /  打 Bug 小游戏
+   PaperMod 会自动拼接 assets/css/extended/*.css
+   ============================================================ */
+
+/* ---------- A. 首页：头像 + 终端 ---------- */
+.hero {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 6px 0 26px;
+}
+
+.hero-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.hero-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+    flex: none;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+.hero-title {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+
+.hero-tagline {
+    margin-top: 3px;
+    color: var(--secondary);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.hero-tagline p {
+    margin: 0;
+}
+
+.terminal {
+    --t-bg: #0d1117;
+    --t-bar: #161b22;
+    --t-line: #21262d;
+    --t-text: #c9d1d9;
+    --t-dim: #8b949e;
+    --t-green: #7ee787;
+    --t-blue: #79c0ff;
+    --t-cmd: #e6edf3;
+
+    background: var(--t-bg);
+    border: 1px solid var(--t-line);
+    border-radius: 12px;
+    overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.45);
+}
+
+.terminal.is-replayable {
+    cursor: pointer;
+}
+
+.term-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background: var(--t-bar);
+    border-bottom: 1px solid var(--t-line);
+}
+
+.term-dots {
+    display: flex;
+    gap: 6px;
+}
+
+.term-dots i {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #ff5f56;
+}
+
+.term-dots i:nth-child(2) { background: #ffbd2e; }
+.term-dots i:nth-child(3) { background: #27c93f; }
+
+.term-title {
+    flex: 1;
+    text-align: center;
+    color: var(--t-dim);
+    font-size: 12px;
+    padding-right: 39px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.term-body {
+    padding: 14px 16px 16px;
+    min-height: 150px;
+    color: var(--t-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.term-body .t-line {
+    min-height: 1.7em;
+}
+
+.t-prompt { color: var(--t-green); }
+.t-path { color: var(--t-blue); }
+.t-sep { color: var(--t-dim); }
+.t-cmd {
+    color: var(--t-cmd);
+    font-weight: 600;
+}
+.t-out { color: var(--t-dim); }
+.t-err { color: #ff7b72; }
+
+.t-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    vertical-align: -2px;
+    background: var(--t-green);
+    animation: t-blink 1.05s steps(1) infinite;
+}
+
+@keyframes t-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+/* ---------- B. 学习统计 ---------- */
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.stat {
+    flex: 1 1 88px;
+    min-width: 88px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    background: var(--entry);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.stat-num {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--secondary);
+}
+
+.hero-game {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    min-height: 54px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--entry);
+    color: var(--primary);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.hero-game:hover {
+    transform: translateY(-1px);
+    border-color: var(--secondary);
+    color: var(--primary);
+}
+
+.hero-game svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+
+.hero-game .arr {
+    color: var(--secondary);
+    font-weight: 400;
+}
+
+/* ---------- D1. 404 终端风 ---------- */
+.nf {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 12px 0 30px;
+}
+
+.nf .term-body {
+    min-height: 0;
+}
+
+.nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.nf-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--theme);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nf-btn:hover {
+    opacity: 0.88;
+    color: var(--theme);
+}
+
+.nf-btn.ghost {
+    background: transparent;
+    color: var(--primary);
+    border: 1px solid var(--secondary);
+}
+
+.nf-btn.ghost:hover {
+    background: var(--tertiary);
+    color: var(--primary);
+    opacity: 1;
+}
+
+/* ---------- D3. 页脚每日一句 ---------- */
+.foot-quote {
+    display: block;
+    flex-basis: 100%;
+    margin-top: 4px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12px;
+    color: var(--secondary);
+    transition: opacity 0.45s ease;
+}
+
+/* ---------- 打 Bug 小游戏 ---------- */
+.bug-game {
+    margin: 6px 0 8px;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.bg-hud {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.bg-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+    padding: 6px 12px;
+    background: var(--entry);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.bg-val {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.bg-key {
+    font-size: 11.5px;
+    color: var(--secondary);
+}
+
+.bg-btn {
+    margin-left: auto;
+    padding: 0 22px;
+    min-height: 54px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--primary);
+    color: var(--theme);
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.bg-btn:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.9; }
+.bg-btn:active:not(:disabled) { transform: scale(0.97); }
+.bg-btn:disabled { opacity: 0.55; cursor: default; }
+
+.bg-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 400px;
+}
+
+.bg-cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    background: var(--code-bg);
+    overflow: hidden;
+}
+
+:root[data-theme="dark"] .bg-cell {
+    background: var(--entry);
+}
+
+.bg-cell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--border);
+    pointer-events: none;
+}
+
+.bg-bug {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 64%;
+    height: 64%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.3) translateY(14px);
+    transition: opacity 0.12s ease, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+}
+
+.bg-bug.on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+.bg-bug.hit {
+    opacity: 0;
+    transform: scale(1.55) rotate(16deg);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    pointer-events: none;
+}
+
+.bg-bug svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.bg-pop {
+    position: absolute;
+    top: 26%;
+    transform: translate(-50%, 0);
+    font-size: 15px;
+    font-weight: 800;
+    color: #e05252;
+    pointer-events: none;
+    animation: bg-pop 0.5s ease-out forwards;
+}
+
+@keyframes bg-pop {
+    to {
+        transform: translate(-50%, -24px);
+        opacity: 0;
+    }
+}
+
+.bg-tip {
+    margin: 12px 0 0;
+    min-height: 1.5em;
+    color: var(--secondary);
+    font-size: 13.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .t-cursor { animation: none; }
+    .bg-bug, .hero-game, .bg-btn { transition: none; }
+    .bg-pop { animation-duration: 0.01s; }
+}
+
+@media (max-width: 480px) {
+    .hero-title { font-size: 23px; }
+    .term-body { min-height: 132px; padding: 12px 13px 14px; font-size: 12.5px; }
+    .stat { flex-basis: 70px; min-width: 70px; padding: 8px 10px; }
+    .stat-num { font-size: 18px; }
+    .hero-game { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+}

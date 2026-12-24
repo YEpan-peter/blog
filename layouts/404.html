@@ -1,0 +1,20 @@
+{{- define "main" }}
+<div class="nf">
+    <div class="terminal">
+        <div class="term-bar" aria-hidden="true">
+            <span class="term-dots"><i></i><i></i><i></i></span>
+            <span class="term-title">panye@blog: ~</span>
+        </div>
+        <div class="term-body">
+            <div class="t-line"><span class="t-prompt">panye@blog</span><span class="t-sep">:</span><span class="t-path">~</span><span class="t-sep">$</span> <span class="t-cmd">cat 404.txt</span></div>
+            <div class="t-line t-out t-err">cat: 404.txt: No such file or directory</div>
+            <div class="t-line"><span class="t-prompt">panye@blog</span><span class="t-sep">:</span><span class="t-path">~</span><span class="t-sep">$</span> <span class="t-cmd">echo $?</span></div>
+            <div class="t-line t-out">404 —— 这个页面不存在。可能是链接写错了，或者文章还没写出来。</div>
+        </div>
+    </div>
+    <div class="nf-actions">
+        <a class="nf-btn" href="{{ "/" | relURL }}">cd ~ 回首页</a>
+        <a class="nf-btn ghost" href="{{ "game/" | relURL }}">去打几只 Bug 解解气</a>
+    </div>
+</div>
+{{- end }}
