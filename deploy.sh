@@ -3,5 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 DOMAIN="$(grep -E '^BLOG_DOMAIN=' deploy/.env | tail -1 | cut -d= -f2- | tr -d '[:space:]')"
-hugo --gc --minify --baseURL "https://${DOMAIN}/"
+hugo --gc --minify --cleanDestinationDir --baseURL "https://${DOMAIN}/"
 echo "构建完成：$(date '+%F %T')  https://${DOMAIN}"
