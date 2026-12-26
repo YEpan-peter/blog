@@ -1,0 +1,2045 @@
+{
+ "title": "C/C++ + Linux 9 周冲刺计划",
+ "subtitle": "每天 4 小时 · 2026-12-28 起 · 目标：春招前能独立写出可讲清楚的项目",
+ "start": "2026-12-28",
+ "end": "2027-02-28",
+ "daily_minutes": 240,
+ "weeks": [
+  {
+   "n": 1,
+   "theme": "C 语言重启：从编译链路到数组与字符串",
+   "goal": "能不看书写出数组/字符串的常见操作，编译零警告",
+   "start": "2026-12-28",
+   "end": "2027-01-03",
+   "minutes": 1680,
+   "tasks": 21
+  },
+  {
+   "n": 2,
+   "theme": "指针与内存：C 的命门",
+   "goal": "能讲清指针、二级指针、函数指针、内存四类错误",
+   "start": "2027-01-04",
+   "end": "2027-01-10",
+   "minutes": 1680,
+   "tasks": 21
+  },
+  {
+   "n": 3,
+   "theme": "链表、文件、栈与队列",
+   "goal": "能独立写单链表全套操作 + 文件读写",
+   "start": "2027-01-11",
+   "end": "2027-01-17",
+   "minutes": 1680,
+   "tasks": 21
+  },
+  {
+   "n": 4,
+   "theme": "二叉树、排序查找 + 小项目交付",
+   "goal": "成绩管理系统能跑通全流程",
+   "start": "2027-01-18",
+   "end": "2027-01-24",
+   "minutes": 1680,
+   "tasks": 21
+  },
+  {
+   "n": 5,
+   "theme": "C++ 类与对象",
+   "goal": "MyString 三/五法则 + 虚析构能讲清能写出",
+   "start": "2027-01-25",
+   "end": "2027-01-31",
+   "minutes": 1680,
+   "tasks": 21
+  },
+  {
+   "n": 6,
+   "theme": "STL 与模板（春节轻量周）",
+   "goal": "容器选择能说出理由，LeetCode 5 题",
+   "start": "2027-02-01",
+   "end": "2027-02-07",
+   "minutes": 1440,
+   "tasks": 21
+  },
+  {
+   "n": 7,
+   "theme": "现代 C++ + Linux 上手",
+   "goal": "智能指针 / 移动语义 / Linux 常用命令过关",
+   "start": "2027-02-08",
+   "end": "2027-02-14",
+   "minutes": 1680,
+   "tasks": 21
+  },
+  {
+   "n": 8,
+   "theme": "工程工具 + 线程池项目",
+   "goal": "gdb/Makefile/git 会用，线程池压测通过",
+   "start": "2027-02-15",
+   "end": "2027-02-21",
+   "minutes": 1680,
+   "tasks": 21
+  },
+  {
+   "n": 9,
+   "theme": "HTTP 服务器 + 面试冲刺",
+   "goal": "项目上 GitHub，简历一版，八股过一遍",
+   "start": "2027-02-22",
+   "end": "2027-02-28",
+   "minutes": 1680,
+   "tasks": 21
+  }
+ ],
+ "days": [
+  {
+   "n": 1,
+   "date": "2026-12-28",
+   "weekday": "周一",
+   "week": 1,
+   "title": "Day 1 · 把编译链路摸清楚",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2026-12-28-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "读《C 和指针》第 1 章（或翁恺 C 语言第 1–2 讲）：预处理→编译→汇编→链接，main 的返回值"
+    },
+    {
+     "id": "2026-12-28-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "写 hello.c，用 gcc -Wall -Wextra 编译；依次生成 .i/.s/.o 并打开看；把加法函数拆成两个 .c 练习多文件编译"
+    },
+    {
+     "id": "2026-12-28-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "建 ~/cpp/c-learn/d01 目录；3 条编译命令记进 notes.md；把编译报错原文抄下来注明含义"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "date": "2026-12-29",
+   "weekday": "周二",
+   "week": 1,
+   "title": "Day 2 · 变量、类型与 printf",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2026-12-29-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "《C 和指针》第 2–3 章：基本类型、sizeof、整型提升与溢出、浮点精度"
+    },
+    {
+     "id": "2026-12-29-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 110,
+     "text": "写 5 个小程序：① 打印各类型 sizeof ② 验证 int 溢出 ③ 0.1+0.2 精度实验 ④ scanf/printf 各种格式串 ⑤ 字符与 ASCII 互转"
+    },
+    {
+     "id": "2026-12-29-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 70,
+     "text": "整理一张「类型-大小-范围-格式串」表；记录 2 个自己踩的坑"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "date": "2026-12-30",
+   "weekday": "周三",
+   "week": 1,
+   "title": "Day 3 · 运算符与位运算",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2026-12-30-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "优先级与结合性、自增自减、位运算 & | ^ ~ << >>、补码"
+    },
+    {
+     "id": "2026-12-30-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "位运算 5 题：判断奇偶、不用临时变量交换两数、统计二进制 1 的个数、判断是否 2 的幂、位运算做大小写转换"
+    },
+    {
+     "id": "2026-12-30-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "手算 -1 的补码和 0xFFFFFFFF；把优先级表抄一遍重点行"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "date": "2026-12-31",
+   "weekday": "周四",
+   "week": 1,
+   "title": "Day 4 · 控制流",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2026-12-31-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "if/else、switch 穿透、for/while/do-while 区别、break 与 continue"
+    },
+    {
+     "id": "2026-12-31-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "写 4 个程序：100 内素数（试除法）、九九乘法表、猜数字（限次数）、打印菱形"
+    },
+    {
+     "id": "2026-12-31-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "给猜数字加输入校验（非数字不崩）；4 个程序跑通并记下耗时"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "date": "2027-01-01",
+   "weekday": "周五",
+   "week": 1,
+   "title": "Day 5 · 函数与递归",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-01-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "函数声明与定义、值传递、栈帧概念、递归三要素"
+    },
+    {
+     "id": "2027-01-01-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "写 5 个函数：阶乘、斐波那契（递归+迭代对比调用次数）、汉诺塔、二分查找（递归）、gcd"
+    },
+    {
+     "id": "2027-01-01-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "用 gdb 在 factorial 里下断点，bt 看栈帧随递归变化"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "date": "2027-01-02",
+   "weekday": "周六",
+   "week": 1,
+   "title": "Day 6 · 数组与字符串",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-02-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "一维/二维数组、数组名退化、'\\0' 结尾与 strlen/strcpy/strcmp/strcat"
+    },
+    {
+     "id": "2027-01-02-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "写：数组逆序、冒泡排序、二维数组转置、字符串长度/复制/比较/拼接（先库函数再手写）"
+    },
+    {
+     "id": "2027-01-02-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "对比 sizeof 与 strlen 对字符串数组的结果，差异写进 notes.md"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "date": "2027-01-03",
+   "weekday": "周日",
+   "week": 1,
+   "title": "Day 7 · 周复盘 + 小测",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-03-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 40,
+     "text": "回看本周 notes.md 与所有程序，列出还不确定的 5 个点"
+    },
+    {
+     "id": "2027-01-03-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 100,
+     "text": "重做本周写不出来的题（至少 2 道），把 7 天代码整理进 c-learn/w1/"
+    },
+    {
+     "id": "2027-01-03-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 100,
+     "text": "写一篇周复盘（学了什么、卡在哪、下周注意）；把 5 个不确定点发给我"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "date": "2027-01-04",
+   "weekday": "周一",
+   "week": 2,
+   "title": "Day 8 · 指针入门",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-04-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "《C 和指针》第 5–6 章：地址、& 与 *、指针类型与步长、指针与数组的关系"
+    },
+    {
+     "id": "2027-01-04-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "用指针遍历数组、指针求和与最大值、指针做参数交换两数、p+1/p++ 实验"
+    },
+    {
+     "id": "2027-01-04-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "写下答案再上机验证：int a[5]; int *p=a; 求 *(p+2)、p[4]、sizeof(a)、sizeof(p)"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "date": "2027-01-05",
+   "weekday": "周二",
+   "week": 2,
+   "title": "Day 9 · 字符指针、const 与空指针",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-05-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "字符串字面量存放位置、char *s 与 char s[] 的区别、const 修饰指针、NULL 与野指针"
+    },
+    {
+     "id": "2027-01-05-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 100,
+     "text": "指针版单词统计、原地反转字符串、把 char s[] 改成 char *s 触发段错误（理解只读区）"
+    },
+    {
+     "id": "2027-01-05-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 80,
+     "text": "整理 const 的 4 种位置（const int *p / int const *p / int * const p / const int * const p）各写一行"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "date": "2027-01-06",
+   "weekday": "周三",
+   "week": 2,
+   "title": "Day 10 · 二级指针、指针数组与函数指针",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-06-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "二级指针、指针数组 vs 数组指针、函数指针与回调"
+    },
+    {
+     "id": "2027-01-06-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "二级指针版 alloc 函数、qsort 排序 int 与字符串数组（自定义比较）、函数指针版简易计算器"
+    },
+    {
+     "id": "2027-01-06-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "画出 int *a[3] 与 int (*a)[3] 的内存图"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "date": "2027-01-07",
+   "weekday": "周四",
+   "week": 2,
+   "title": "Day 11 · 结构体与内存对齐",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-07-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "struct 与 typedef、结构体指针与 ->、内存对齐规则、嵌套结构体"
+    },
+    {
+     "id": "2027-01-07-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "定义 Student（学号/姓名/3 门成绩/总分），写录入、打印、按总分冒泡排序、求平均分"
+    },
+    {
+     "id": "2027-01-07-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "用 offsetof/sizeof 打印字段偏移，验证 char+int 为什么占 8 字节"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "date": "2027-01-08",
+   "weekday": "周五",
+   "week": 2,
+   "title": "Day 12 · 动态内存",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-08-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "malloc/calloc/realloc/free、堆与栈的生命周期、四类内存错误、-fsanitize=address"
+    },
+    {
+     "id": "2027-01-08-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "动态数组（输入 n 后 malloc）、realloc 扩容函数、malloc 复制字符串；每个程序都用 ASan 跑一遍"
+    },
+    {
+     "id": "2027-01-08-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "故意写一个内存泄漏和一个 use-after-free，把 ASan 报错抄进 notes.md"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "date": "2027-01-09",
+   "weekday": "周六",
+   "week": 2,
+   "title": "Day 13 · 手写字符串库 + 动态数组",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-09-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 40,
+     "text": "回看 my_str* 思路，确认边界（空指针、'\\0'）"
+    },
+    {
+     "id": "2027-01-09-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "my_strlen/my_strcpy/my_strcmp/my_strcat/my_strstr + 可扩容 int 动态数组（push/pop/print）"
+    },
+    {
+     "id": "2027-01-09-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 80,
+     "text": "每个函数写 3 个测试用例并运行，结果记进笔记"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "date": "2027-01-10",
+   "weekday": "周日",
+   "week": 2,
+   "title": "Day 14 · 指针周测",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-10-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 30,
+     "text": "浏览本周笔记，准备自测"
+    },
+    {
+     "id": "2027-01-10-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "输出预测 10 题（指针运算、二级指针、const 位置、释放后再访问、指针数组类型）：先写答案再上机对照"
+    },
+    {
+     "id": "2027-01-10-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 90,
+     "text": "错题整理；周复盘发我，附一道你最不确定的代码"
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "date": "2027-01-11",
+   "weekday": "周一",
+   "week": 3,
+   "title": "Day 15 · 单链表基础",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-11-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "链表结构、头节点 vs 头指针、头插/尾插、遍历、求长度"
+    },
+    {
+     "id": "2027-01-11-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "createNode、push_front、push_back、printList、length"
+    },
+    {
+     "id": "2027-01-11-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "画头插两步指针改动图；口述为什么 head=n 要放最后"
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "date": "2027-01-12",
+   "weekday": "周二",
+   "week": 3,
+   "title": "Day 16 · 链表增删改查与反转",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-12-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "按值查找、删除、指定位置插入、反转（迭代 + 递归）"
+    },
+    {
+     "id": "2027-01-12-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 130,
+     "text": "find / erase / insertAt / reverse（迭代）/ reverse（递归），每个函数都用打印或断言验证"
+    },
+    {
+     "id": "2027-01-12-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 50,
+     "text": "验证四种边界：空链表、删头节点、删尾节点、反转单节点"
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "date": "2027-01-13",
+   "weekday": "周三",
+   "week": 3,
+   "title": "Day 17 · 经典链表题",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-13-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 40,
+     "text": "快慢指针原理、合并有序链表思路"
+    },
+    {
+     "id": "2027-01-13-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 140,
+     "text": "LeetCode 206 反转链表、21 合并两个有序链表、141 环形链表、876 中间结点（C 语言写）"
+    },
+    {
+     "id": "2027-01-13-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "每题 3 句思路 + 复杂度，抄进 notes.md"
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "date": "2027-01-14",
+   "weekday": "周四",
+   "week": 3,
+   "title": "Day 18 · 文件读写",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-14-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "FILE、fopen 各种模式、fread/fwrite、fprintf/fscanf、fgets/fputs、fseek/ftell、文本 vs 二进制"
+    },
+    {
+     "id": "2027-01-14-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "结构体数组写入二进制文件再读回；fgets 逐行读文本并统计行数与最长行"
+    },
+    {
+     "id": "2027-01-14-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "总结 fopen 模式差异表；测试打开不存在文件返回 NULL 的处理"
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "date": "2027-01-15",
+   "weekday": "周五",
+   "week": 3,
+   "title": "Day 19 · 栈",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-15-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 50,
+     "text": "栈的数组实现与链式实现、括号匹配、中缀转后缀"
+    },
+    {
+     "id": "2027-01-15-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 130,
+     "text": "数组栈（含扩容）+ 链式栈（push/pop/top/empty）；用栈做三种括号匹配"
+    },
+    {
+     "id": "2027-01-15-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "括号匹配支持多组输入；写清每个函数复杂度"
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "date": "2027-01-16",
+   "weekday": "周六",
+   "week": 3,
+   "title": "Day 20 · 队列",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-16-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 50,
+     "text": "循环队列（队空/队满）、链式队列、双端队列概念"
+    },
+    {
+     "id": "2027-01-16-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 130,
+     "text": "循环队列 rear=(rear+1)%cap、链式队列；两个栈实现一个队列"
+    },
+    {
+     "id": "2027-01-16-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "验证循环队列满/空两种状态；对比数组与链式队列优缺点"
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "date": "2027-01-17",
+   "weekday": "周日",
+   "week": 3,
+   "title": "Day 21 · 小项目设计：学生成绩管理",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-17-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 30,
+     "text": "梳理需求"
+    },
+    {
+     "id": "2027-01-17-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "需求：学生（学号/姓名/3 门成绩/总分）增删改查、排序、保存读取；设计 struct 与函数清单写进 design.md"
+    },
+    {
+     "id": "2027-01-17-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 90,
+     "text": "写能编译过的骨架（空函数）、画模块调用图、定好文件格式"
+    }
+   ]
+  },
+  {
+   "n": 22,
+   "date": "2027-01-18",
+   "weekday": "周一",
+   "week": 4,
+   "title": "Day 22 · 二叉树基础与遍历",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-18-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "链式存储、前中后序递归、层序遍历"
+    },
+    {
+     "id": "2027-01-18-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "前序+空节点建树、递归三序遍历、层序、求节点数与高度"
+    },
+    {
+     "id": "2027-01-18-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "手写迭代版前序和中序（用栈），与递归版验算同一棵树"
+    }
+   ]
+  },
+  {
+   "n": 23,
+   "date": "2027-01-19",
+   "weekday": "周二",
+   "week": 4,
+   "title": "Day 23 · 二叉搜索树与经典题",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-19-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "BST 插入、查找、删除（三种情况）、中序有序性"
+    },
+    {
+     "id": "2027-01-19-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "BST 插入/查找/中序输出；LeetCode 104 最大深度、226 翻转二叉树、94 中序（迭代）"
+    },
+    {
+     "id": "2027-01-19-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "验证 BST 删除的一/二/三个孩子三种情况"
+    }
+   ]
+  },
+  {
+   "n": 24,
+   "date": "2027-01-20",
+   "weekday": "周三",
+   "week": 4,
+   "title": "Day 24 · 排序一（O(n²)）",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-20-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "冒泡、插入、选择：思想、比较次数、稳定性"
+    },
+    {
+     "id": "2027-01-20-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "三种排序用 C 实现，随机 1 万个整数计时对比，统计比较与交换次数"
+    },
+    {
+     "id": "2027-01-20-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "写排序对比表（时间/空间/稳定性/是否原地）"
+    }
+   ]
+  },
+  {
+   "n": 25,
+   "date": "2027-01-21",
+   "weekday": "周四",
+   "week": 4,
+   "title": "Day 25 · 排序二（分治与希尔）",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-21-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "希尔、归并、快排（partition 两种写法）"
+    },
+    {
+     "id": "2027-01-21-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 130,
+     "text": "实现希尔、归并、快排；同一组 10 万数据计时对比归并与快排"
+    },
+    {
+     "id": "2027-01-21-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 50,
+     "text": "手推快排第一趟 partition；记录最坏情况怎么出现"
+    }
+   ]
+  },
+  {
+   "n": 26,
+   "date": "2027-01-22",
+   "weekday": "周五",
+   "week": 4,
+   "title": "Day 26 · 查找与哈希",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-22-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "二分边界写法（左闭右闭/左闭右开）、哈希冲突处理（开放寻址/拉链）"
+    },
+    {
+     "id": "2027-01-22-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "二分查找返回第一个 >= target 的位置；拉链法哈希表（字符串 key）；LeetCode 704"
+    },
+    {
+     "id": "2027-01-22-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "二分三类模板各写一遍并测边界（空数组、单元素、找不到）"
+    }
+   ]
+  },
+  {
+   "n": 27,
+   "date": "2027-01-23",
+   "weekday": "周六",
+   "week": 4,
+   "title": "Day 27 · 项目收尾：成绩管理系统",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-23-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 20,
+     "text": "对照 design.md 看还差什么"
+    },
+    {
+     "id": "2027-01-23-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 150,
+     "text": "完成增删改查、排序、保存/加载、菜单主循环；用 -Wall -Wextra -fsanitize=address 编译跑全流程"
+    },
+    {
+     "id": "2027-01-23-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 70,
+     "text": "整理目录，写 README（功能、编译方式、使用示例）"
+    }
+   ]
+  },
+  {
+   "n": 28,
+   "date": "2027-01-24",
+   "weekday": "周日",
+   "week": 4,
+   "title": "Day 28 · 复盘：把 bug 写成笔记",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-24-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 30,
+     "text": "回看四周的 notes.md"
+    },
+    {
+     "id": "2027-01-24-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 90,
+     "text": "修遗留问题；从成绩管理项目挑 2 个 bug 复现并修复"
+    },
+    {
+     "id": "2027-01-24-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 120,
+     "text": "写「四周复盘」发我：能独立写出什么、还写不出什么、C 最薄弱的两点"
+    }
+   ]
+  },
+  {
+   "n": 29,
+   "date": "2027-01-25",
+   "weekday": "周一",
+   "week": 5,
+   "title": "Day 29 · 从 C 到 C++",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-25-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "namespace、iostream、左值引用、const 引用、函数重载、默认参数、new/delete"
+    },
+    {
+     "id": "2027-01-25-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "把成绩管理 3 个函数改成 C++ 风格（引用传参、重载 print、new/delete）；swap(int&,int&) 对比指针版"
+    },
+    {
+     "id": "2027-01-25-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "写出引用与指针 5 条区别；回答引用能否为空、能否改绑"
+    }
+   ]
+  },
+  {
+   "n": 30,
+   "date": "2027-01-26",
+   "weekday": "周二",
+   "week": 5,
+   "title": "Day 30 · 类与对象",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-26-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 70,
+     "text": "《C++ Primer》第 7 章：成员函数、构造/析构、初始化列表、this、访问控制、static 成员、友元"
+    },
+    {
+     "id": "2027-01-26-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 110,
+     "text": "Date 类与 Student 类：带参构造、初始化列表、static 成员统计对象个数"
+    },
+    {
+     "id": "2027-01-26-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "解释为什么用初始化列表而不是在函数体赋值，写 2 个验证例子"
+    }
+   ]
+  },
+  {
+   "n": 31,
+   "date": "2027-01-27",
+   "weekday": "周三",
+   "week": 5,
+   "title": "Day 31 · 拷贝控制（三法则）",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-27-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 70,
+     "text": "《C++ Primer》第 13 章前半：拷贝构造、拷贝赋值、析构、浅拷贝问题"
+    },
+    {
+     "id": "2027-01-27-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "手写 MyString：构造、拷贝构造、拷贝赋值（自赋值检查）、析构；测试深浅拷贝"
+    },
+    {
+     "id": "2027-01-27-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 50,
+     "text": "画出 MyString b = a 与 b = a 的内存图；解释为什么要判 this != &other"
+    }
+   ]
+  },
+  {
+   "n": 32,
+   "date": "2027-01-28",
+   "weekday": "周四",
+   "week": 5,
+   "title": "Day 32 · 运算符重载",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-28-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 50,
+     "text": "成员 vs 友元重载、<< 与 >>、下标与自增"
+    },
+    {
+     "id": "2027-01-28-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 130,
+     "text": "MyString 加 +、==、[]、<<、+=；Fraction 分数类（+、==、约分、<<）"
+    },
+    {
+     "id": "2027-01-28-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "总结哪些运算符只能成员重载；返回值该用引用还是值"
+    }
+   ]
+  },
+  {
+   "n": 33,
+   "date": "2027-01-29",
+   "weekday": "周五",
+   "week": 5,
+   "title": "Day 33 · 继承与多态",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-29-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 70,
+     "text": "《C++ Primer》第 15 章前半：public 继承、虚函数、override、虚析构、纯虚与抽象类、对象切片"
+    },
+    {
+     "id": "2027-01-29-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 110,
+     "text": "Shape 基类（area 纯虚）+ Circle/Rectangle，基类指针数组多态调用；去掉 virtual 析构复现问题"
+    },
+    {
+     "id": "2027-01-29-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "写清为什么基类析构要 virtual（结合复现的实验输出）"
+    }
+   ]
+  },
+  {
+   "n": 34,
+   "date": "2027-01-30",
+   "weekday": "周六",
+   "week": 5,
+   "title": "Day 34 · 移动语义初识 + RAII",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-30-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "左值/右值、std::move、移动构造与移动赋值、五法则、RAII 思想"
+    },
+    {
+     "id": "2027-01-30-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "MyString 加移动构造与移动赋值（noexcept），打印拷贝/移动次数对比 std::move 前后"
+    },
+    {
+     "id": "2027-01-30-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "写一个 RAII 的 FileGuard（fopen/fclose）并测试异常路径也释放"
+    }
+   ]
+  },
+  {
+   "n": 35,
+   "date": "2027-01-31",
+   "weekday": "周日",
+   "week": 5,
+   "title": "Day 35 · 周复盘 + 测试",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-01-31-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 30,
+     "text": "整理本周 MyString 全部代码"
+    },
+    {
+     "id": "2027-01-31-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 110,
+     "text": "给 MyString 写 10 个测试用例（空串、自赋值、连接、移动后原对象）；全部跑通"
+    },
+    {
+     "id": "2027-01-31-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 100,
+     "text": "周复盘：「虚析构」「三/五法则」用自己的话讲一遍，不懂的发我"
+    }
+   ]
+  },
+  {
+   "n": 36,
+   "date": "2027-02-01",
+   "weekday": "周一",
+   "week": 6,
+   "title": "Day 36 · 模板入门",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-01-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "函数模板、类模板、模板特化、非类型模板参数"
+    },
+    {
+     "id": "2027-02-01-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "泛型 max/swap/printArray；固定容量 Array<T> 模板类（含 operator[]）"
+    },
+    {
+     "id": "2027-02-01-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "解释模板定义为什么放头文件；学看实例化报错"
+    }
+   ]
+  },
+  {
+   "n": 37,
+   "date": "2027-02-02",
+   "weekday": "周二",
+   "week": 6,
+   "title": "Day 37 · string 与 vector",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-02-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "std::string 常用接口；vector 的 size/capacity、push_back 均摊、reserve、迭代器失效"
+    },
+    {
+     "id": "2027-02-02-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "vector 写去重（sort+unique）、二维动态数组、矩阵乘法；测 reserve 前后扩容次数"
+    },
+    {
+     "id": "2027-02-02-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "总结 vector 迭代器何时失效；为什么中间插删慢"
+    }
+   ]
+  },
+  {
+   "n": 38,
+   "date": "2027-02-03",
+   "weekday": "周三",
+   "week": 6,
+   "title": "Day 38 · list 与 deque、迭代器",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-03-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "list 双向链表、deque 双端队列、迭代器分类、范围 for 的本质"
+    },
+    {
+     "id": "2027-02-03-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 110,
+     "text": "用 list 重做 LeetCode 206/21 感受差异；deque 写滑动窗口最大值朴素版"
+    },
+    {
+     "id": "2027-02-03-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 70,
+     "text": "vector/list/deque 对比表：底层结构、随机访问、插删、缓存友好"
+    }
+   ]
+  },
+  {
+   "n": 39,
+   "date": "2027-02-04",
+   "weekday": "周四",
+   "week": 6,
+   "title": "Day 39 · 关联容器",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-04-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "map/set（红黑树）与 unordered_map/unordered_set（哈希）：接口、复杂度、有序性"
+    },
+    {
+     "id": "2027-02-04-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "词频统计（map vs unordered_map 对比速度）、set 去重排序、LeetCode 1 两数之和"
+    },
+    {
+     "id": "2027-02-04-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "写清何时选 map 何时选 unordered_map；自定义 key 怎么写比较函数"
+    }
+   ]
+  },
+  {
+   "n": 40,
+   "date": "2027-02-05",
+   "weekday": "周五",
+   "week": 6,
+   "title": "Day 40 · 除夕 · 轻量复习",
+   "minutes": 120,
+   "tasks": [
+    {
+     "id": "2027-02-05-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 40,
+     "text": "翻一遍本周笔记"
+    },
+    {
+     "id": "2027-02-05-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 50,
+     "text": "LeetCode 20 有效括号（stack）、242 有效的字母异位词"
+    },
+    {
+     "id": "2027-02-05-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 30,
+     "text": "三句话周记：这周最有收获的是什么"
+    }
+   ]
+  },
+  {
+   "n": 41,
+   "date": "2027-02-06",
+   "weekday": "周六",
+   "week": 6,
+   "title": "Day 41 · 初一 · 轻量",
+   "minutes": 120,
+   "tasks": [
+    {
+     "id": "2027-02-06-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "cppreference algorithm 常用函数清单：sort/find/count/transform/accumulate/unique/remove_if"
+    },
+    {
+     "id": "2027-02-06-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 40,
+     "text": "用 3 个 algorithm 函数改写你之前手写的循环"
+    },
+    {
+     "id": "2027-02-06-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 20,
+     "text": "把容器对比表补全到 8 行"
+    }
+   ]
+  },
+  {
+   "n": 42,
+   "date": "2027-02-07",
+   "weekday": "周日",
+   "week": 6,
+   "title": "Day 42 · LeetCode 五连",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-07-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 20,
+     "text": "选 5 道热题（数组/哈希/双指针/堆各 1–2 道），先想思路"
+    },
+    {
+     "id": "2027-02-07-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 160,
+     "text": "完成 5 道：121 买卖股票、283 移动零、11 盛最多水的容器、49 字母异位词分组、347 前 K 个高频元素"
+    },
+    {
+     "id": "2027-02-07-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "每题写思路 + 复杂度；不会的看题解后合上重写一遍"
+    }
+   ]
+  },
+  {
+   "n": 43,
+   "date": "2027-02-08",
+   "weekday": "周一",
+   "week": 7,
+   "title": "Day 43 · lambda 与 algorithm",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-08-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "lambda 语法与捕获（=、&、this、mutable）、std::function、sort 自定义比较"
+    },
+    {
+     "id": "2027-02-08-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "lambda 写：按绝对值排序、按成绩降序、count_if 统计、自定义去重；LeetCode 56 合并区间"
+    },
+    {
+     "id": "2027-02-08-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "解释按值/按引用捕获的悬垂引用坑"
+    }
+   ]
+  },
+  {
+   "n": 44,
+   "date": "2027-02-09",
+   "weekday": "周二",
+   "week": 7,
+   "title": "Day 44 · 移动语义深入",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-09-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 70,
+     "text": "右值引用、std::move 的本质、何时调用移动构造、noexcept 与 vector 扩容"
+    },
+    {
+     "id": "2027-02-09-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 110,
+     "text": "MoveTracker 类记录构造/拷贝/移动；vector<MoveTracker> push_back 观察输出"
+    },
+    {
+     "id": "2027-02-09-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "总结会调用移动构造的 4 种场景；为什么移动构造要 noexcept"
+    }
+   ]
+  },
+  {
+   "n": 45,
+   "date": "2027-02-10",
+   "weekday": "周三",
+   "week": 7,
+   "title": "Day 45 · 智能指针",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-10-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 70,
+     "text": "unique_ptr、shared_ptr 控制块与引用计数、weak_ptr"
+    },
+    {
+     "id": "2027-02-10-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 110,
+     "text": "unique_ptr 管理动态数组与 MyString；两个类互相 shared_ptr 制造循环引用，用 weak_ptr 打破并打印 use_count"
+    },
+    {
+     "id": "2027-02-10-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "三种智能指针选择口诀；make_unique/make_shared 的优势"
+    }
+   ]
+  },
+  {
+   "n": 46,
+   "date": "2027-02-11",
+   "weekday": "周四",
+   "week": 7,
+   "title": "Day 46 · RAII、异常与锁",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-11-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "try/catch/throw、异常安全三层保证、noexcept、lock_guard 的 RAII"
+    },
+    {
+     "id": "2027-02-11-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "构造抛异常时析构不调用（看资源释放）；lock_guard 保护共享计数；自定义 RAII 包装"
+    },
+    {
+     "id": "2027-02-11-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "写清为什么析构函数里不要抛异常"
+    }
+   ]
+  },
+  {
+   "n": 47,
+   "date": "2027-02-12",
+   "weekday": "周五",
+   "week": 7,
+   "title": "Day 47 · Linux 入门：登录与文件操作",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-12-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "SSH 密钥登录、Linux 目录结构、man 手册、vim 基本操作（i/o/a、:wq、dd、yy、p、/）"
+    },
+    {
+     "id": "2027-02-12-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "VPS 上建 ~/cpp 练习目录；ls -lh、cd、cp、mv、rm、touch、mkdir、find、grep -rn、less、tail -f、wc -l 各练一遍；vim 编辑一个 C++ 文件"
+    },
+    {
+     "id": "2027-02-12-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "12 个命令 + 最常用 3 个选项写进 notes.md；vim 按键整理成一页速查"
+    }
+   ]
+  },
+  {
+   "n": 48,
+   "date": "2027-02-13",
+   "weekday": "周六",
+   "week": 7,
+   "title": "Day 48 · 权限、进程、管道与重定向",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-13-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "rwx 与八进制、chmod/chown/umask；ps aux、top、kill；管道 |、> >> 2>&1 &、nohup、jobs/fg/bg"
+    },
+    {
+     "id": "2027-02-13-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "VPS 实操：chmod 755/644、ps aux | grep、输出重定向到文件、nohup 跑后台循环脚本再 kill 掉"
+    },
+    {
+     "id": "2027-02-13-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "解释 chmod 755 每一位含义；解释 ./run.sh > out.log 2>&1 & 每个符号"
+    }
+   ]
+  },
+  {
+   "n": 49,
+   "date": "2027-02-14",
+   "weekday": "周日",
+   "week": 7,
+   "title": "Day 49 · 周复盘：把 MyString 搬上 Linux",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-14-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 30,
+     "text": "回看本周命令"
+    },
+    {
+     "id": "2027-02-14-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "VPS 上用 vim 建 MyString.h/cpp/main.cpp，g++ -std=c++20 -Wall 编译运行；故意制造一个编译错误和段错误各修一次"
+    },
+    {
+     "id": "2027-02-14-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 90,
+     "text": "周复盘：现代 C++ 学完后自评能讲清的 5 个概念；不懂的发我"
+    }
+   ]
+  },
+  {
+   "n": 50,
+   "date": "2027-02-15",
+   "weekday": "周一",
+   "week": 8,
+   "title": "Day 50 · 编译构建与 Makefile",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-15-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "g++ 参数 -c/-o/-g/-O2/-Wall/-std、静态库与动态库、Makefile 语法（$@ $< $^、.PHONY）"
+    },
+    {
+     "id": "2027-02-15-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "MyString 拆 3 个文件写 Makefile，加 make clean；-O2 与 -O0 各编译一次比较"
+    },
+    {
+     "id": "2027-02-15-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "逐行解释自己的 Makefile；为什么改了头文件要重编依赖它的 .o"
+    }
+   ]
+  },
+  {
+   "n": 51,
+   "date": "2027-02-16",
+   "weekday": "周二",
+   "week": 8,
+   "title": "Day 51 · gdb 与 sanitizer 调试",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-16-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 50,
+     "text": "gdb：break/rbreak、run、next/step、print、backtrace、watch、info locals；core dump；ASan/UBSan 参数"
+    },
+    {
+     "id": "2027-02-16-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 130,
+     "text": "VPS 上用 -g -fsanitize=address,undefined 编译越界程序读 ASan 报错；再用 gdb 复现同样错误看 bt"
+    },
+    {
+     "id": "2027-02-16-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "整理 gdb 速查表 15 个命令，每个一句什么时候用"
+    }
+   ]
+  },
+  {
+   "n": 52,
+   "date": "2027-02-17",
+   "weekday": "周三",
+   "week": 8,
+   "title": "Day 52 · git 与 GitHub",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-17-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 50,
+     "text": "工作区/暂存区/仓库、add/commit/log/diff/status、分支与合并、remote、.gitignore、SSH key"
+    },
+    {
+     "id": "2027-02-17-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 130,
+     "text": "VPS 上建 git 仓库管理 cpp 练习；新建分支写功能再合并；生成 SSH key 加到 GitHub 并 push 一个仓库"
+    },
+    {
+     "id": "2027-02-17-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "解释 git reset --soft 与 --hard 区别；冲突怎么解"
+    }
+   ]
+  },
+  {
+   "n": 53,
+   "date": "2027-02-18",
+   "weekday": "周四",
+   "week": 8,
+   "title": "Day 53 · 多线程基础",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-18-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "std::thread、join/detach、mutex、lock_guard/unique_lock、condition_variable、atomic"
+    },
+    {
+     "id": "2027-02-18-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "两个线程各加 100 万次（不加锁复现竞态、加锁修复）；生产者-消费者（队列 + 条件变量）"
+    },
+    {
+     "id": "2027-02-18-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "解释条件变量为什么配 while（虚假唤醒）；lock_guard 与 unique_lock 区别"
+    }
+   ]
+  },
+  {
+   "n": 54,
+   "date": "2027-02-19",
+   "weekday": "周五",
+   "week": 8,
+   "title": "Day 54 · 线程池设计",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-19-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 40,
+     "text": "线程池组成：任务队列、工作线程、互斥锁、条件变量、停止标志"
+    },
+    {
+     "id": "2027-02-19-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 100,
+     "text": "写 design.md：类图（ThreadPool、Task）、接口（submit/shutdown）、队列类型、流程图"
+    },
+    {
+     "id": "2027-02-19-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 100,
+     "text": "讲给自己听并写下：为什么用条件变量不忙等；任务用 std::function<void()> 还是模板"
+    }
+   ]
+  },
+  {
+   "n": 55,
+   "date": "2027-02-20",
+   "weekday": "周六",
+   "week": 8,
+   "title": "Day 55 · 线程池实现（一）",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-20-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 20,
+     "text": "回看 design.md"
+    },
+    {
+     "id": "2027-02-20-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 160,
+     "text": "ThreadPool 骨架：构造启动 N 个线程、工作线程循环取任务、析构停止；编译通过"
+    },
+    {
+     "id": "2027-02-20-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "跑最小测试：submit 10 个打印任务看输出"
+    }
+   ]
+  },
+  {
+   "n": 56,
+   "date": "2027-02-21",
+   "weekday": "周日",
+   "week": 8,
+   "title": "Day 56 · 线程池实现（二）与测试",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-21-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 20,
+     "text": "看一遍自己代码找问题"
+    },
+    {
+     "id": "2027-02-21-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 150,
+     "text": "完善：submit 返回 future、优雅关闭、异常处理；1000 个任务压测计时"
+    },
+    {
+     "id": "2027-02-21-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 70,
+     "text": "整理 README；把死锁/丢任务/竞态问题写成笔记；周复盘发我"
+    }
+   ]
+  },
+  {
+   "n": 57,
+   "date": "2027-02-22",
+   "weekday": "周一",
+   "week": 9,
+   "title": "Day 57 · socket 基础",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-22-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "socket/bind/listen/accept/connect/send/recv、字节序 htonl/ntohl、TCP 三次握手与四次挥手复习"
+    },
+    {
+     "id": "2027-02-22-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "VPS 上写 TCP echo server（单连接）+ 客户端或用 nc 测试；打印对端 IP 与端口"
+    },
+    {
+     "id": "2027-02-22-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "画 socket 调用时序图；写清为什么 bind 用 INADDR_ANY"
+    }
+   ]
+  },
+  {
+   "n": 58,
+   "date": "2027-02-23",
+   "weekday": "周二",
+   "week": 9,
+   "title": "Day 58 · epoll 与并发服务器",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-23-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 70,
+     "text": "select/poll/epoll 区别、epoll_create/ctl/wait、LT 与 ET、非阻塞 IO、EAGAIN"
+    },
+    {
+     "id": "2027-02-23-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 110,
+     "text": "echo server 改 epoll 版（LT），支持 10 个并发连接（多个 nc 测试）"
+    },
+    {
+     "id": "2027-02-23-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "解释 LT/ET 区别与处理方式；总结 epoll 三种事件"
+    }
+   ]
+  },
+  {
+   "n": 59,
+   "date": "2027-02-24",
+   "weekday": "周三",
+   "week": 9,
+   "title": "Day 59 · 简易 HTTP 服务器",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-24-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 60,
+     "text": "HTTP 报文格式、GET/POST、Content-Length、常见状态码"
+    },
+    {
+     "id": "2027-02-24-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 120,
+     "text": "accept → read 请求 → 解析方法与路径 → 返回静态文件或 404（HTTP/1.1）；curl -v 测试"
+    },
+    {
+     "id": "2027-02-24-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "用 curl -v 检查响应头是否规范；记录 2 个解析边界"
+    }
+   ]
+  },
+  {
+   "n": 60,
+   "date": "2027-02-25",
+   "weekday": "周四",
+   "week": 9,
+   "title": "Day 60 · 项目整合与压测",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-25-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 30,
+     "text": "看 W8 的线程池代码"
+    },
+    {
+     "id": "2027-02-25-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 150,
+     "text": "二选一：① 线程池处理每个连接 ② epoll + 非阻塞 + 简单计时；跑并发压测（ab 或 python 并发脚本）记 QPS"
+    },
+    {
+     "id": "2027-02-25-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "性能数字写进 README；解释模型瓶颈在哪"
+    }
+   ]
+  },
+  {
+   "n": 61,
+   "date": "2027-02-26",
+   "weekday": "周五",
+   "week": 9,
+   "title": "Day 61 · 项目收尾与发布",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-26-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 20,
+     "text": "检查 README 结构"
+    },
+    {
+     "id": "2027-02-26-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 140,
+     "text": "代码整理（命名/注释/错误处理）、写完整 README（架构图、编译运行、功能、难点）、录 GIF 或截图"
+    },
+    {
+     "id": "2027-02-26-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 80,
+     "text": "commit + push 到 GitHub 公开仓库；确认别人能按 README 跑起来"
+    }
+   ]
+  },
+  {
+   "n": 62,
+   "date": "2027-02-27",
+   "weekday": "周六",
+   "week": 9,
+   "title": "Day 62 · 面试八股：C++",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-27-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 90,
+     "text": "C++ 高频：内存分区、虚函数表与动态绑定、构造/析构顺序、STL 底层、智能指针、多线程、移动语义、常见 UB"
+    },
+    {
+     "id": "2027-02-27-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 90,
+     "text": "自测 30 问：每题 3 行内写出答案，写不出的标红补学"
+    },
+    {
+     "id": "2027-02-27-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "标红题再做一遍；整理一页「C++ 面试速记」"
+    }
+   ]
+  },
+  {
+   "n": 63,
+   "date": "2027-02-28",
+   "weekday": "周日",
+   "week": 9,
+   "title": "Day 63 · 面试八股：OS/网络 + 简历",
+   "minutes": 240,
+   "tasks": [
+    {
+     "id": "2027-02-28-1",
+     "kind": "读",
+     "cls": "read",
+     "min": 90,
+     "text": "OS：进程线程、IPC、死锁四条件、用户态/内核态、虚拟内存与缺页；网络：三次握手/四次挥手、TIME_WAIT、粘包、HTTPS"
+    },
+    {
+     "id": "2027-02-28-2",
+     "kind": "敲",
+     "cls": "code",
+     "min": 90,
+     "text": "简历初稿：项目（线程池 + HTTP 服务器）、技能、课程；项目按 STAR 写 3 条 bullet"
+    },
+    {
+     "id": "2027-02-28-3",
+     "kind": "复盘",
+     "cls": "review",
+     "min": 60,
+     "text": "1 分钟自我介绍 + 5 分钟项目介绍；列 10 个可能被追问的问题"
+    }
+   ]
+  }
+ ]
+}

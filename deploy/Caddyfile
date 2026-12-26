@@ -13,6 +13,11 @@
 		-Server
 	}
 
+	# 学习计划打卡 API（写入进度并触发 hugo 重建）
+	route /api/plan/* {
+		reverse_proxy host.docker.internal:8787
+	}
+
 	file_server
 
 	log {

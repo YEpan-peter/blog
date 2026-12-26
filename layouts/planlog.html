@@ -1,0 +1,67 @@
+{{- define "main" }}
+{{- $plan := hugo.Data.plan -}}
+{{- $prog := hugo.Data.progress | default dict -}}
+{{- $checked := $prog.checked | default dict -}}
+{{- $nDone := 0 -}}{{- $nTotal := 0 -}}{{- $minDone := 0 -}}{{- $nDays := 0 -}}
+{{- range $plan.days -}}
+  {{- $dt := len .tasks -}}{{- $dd := 0 -}}
+  {{- range .tasks -}}
+    {{- $nTotal = add $nTotal 1 -}}
+    {{- if index $checked .id -}}{{- $dd = add $dd 1 -}}{{- $nDone = add $nDone 1 -}}{{- $minDone = add $minDone .min -}}{{- end -}}
+  {{- end -}}
+  {{- if gt $dd 0 -}}{{- $nDays = add $nDays 1 -}}{{- end -}}
+{{- end -}}
+{{- $hours := div $minDone 60 -}}
+
+<header class="page-header">
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}
+    <div class="post-description">{{ . | markdownify }}</div>
+    {{- end }}
+</header>
+
+<section class="plan-summary">
+    <div class="plan-chips">
+        <div class="chip"><b>{{ $nDays }}</b><span>已打卡天数</span></div>
+        <div class="chip"><b>{{ $nDone }}/{{ $nTotal }}</b><span>已完成项</span></div>
+        <div class="chip"><b>{{ $hours }}h</b><span>累计投入</span></div>
+        <div class="chip"><b>{{ if gt $nTotal 0 }}{{ div (mul $nDone 100) $nTotal }}{{ else }}0{{ end }}%</b><span>总进度</span></div>
+    </div>
+    <p class="plan-hint">本页由计划进度自动生成，每次打卡后重建 · <a href="{{ "plan/" | relURL }}">回到计划表 →</a></p>
+</section>
+
+{{- if eq $nDays 0 }}
+<p class="log-empty-note">还没有打卡记录。去 <a href="{{ "plan/" | relURL }}">计划表</a> 勾上第一项，这里就会自动出现。</p>
+{{- end }}
+
+<div class="log-timeline">
+{{- $days := $plan.days -}}
+{{- $n := len $days -}}
+{{- range $i := seq $n }}
+    {{- $d := index $days (sub $n $i) -}}
+    {{- $dd := 0 -}}{{- $dm := 0 -}}
+    {{- range $d.tasks -}}{{- if index $checked .id -}}{{- $dd = add $dd 1 -}}{{- $dm = add $dm .min -}}{{- end -}}{{- end -}}
+    {{- if gt $dd 0 }}
+    <article class="log-day">
+        <div class="log-day-head">
+            <span class="log-date">{{ $d.date }} {{ $d.weekday }}</span>
+            <span class="log-title">{{ $d.title }}</span>
+            <span class="log-meta">{{ $dd }}/{{ len $d.tasks }} 项 · {{ $dm }} 分钟</span>
+        </div>
+        <ul class="log-done">
+            {{- range $d.tasks -}}
+            {{- $ts := index $checked .id -}}
+            {{- if $ts }}
+            <li class="log-item k-{{ .cls }}">
+                <span class="log-time">{{ substr (replace (string $ts) "T" " ") 5 5 }} {{ substr (replace (string $ts) "T" " ") 11 5 }}</span>
+                <span class="badge">{{ .kind }}</span>
+                <span class="log-text">{{ .text }}</span>
+            </li>
+            {{- end -}}
+            {{- end }}
+        </ul>
+    </article>
+    {{- end }}
+{{- end }}
+</div>
+{{- end }}

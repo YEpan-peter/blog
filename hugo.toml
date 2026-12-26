@@ -54,6 +54,11 @@ enableRobotsTXT = true
     url = '/posts/'
     weight = 10
   [[menu.main]]
+    identifier = 'plan'
+    name = '计划'
+    url = '/plan/'
+    weight = 15
+  [[menu.main]]
     identifier = 'tags'
     name = '标签'
     url = '/tags/'

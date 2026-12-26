@@ -1,0 +1,265 @@
+{{- define "main" }}
+{{- $plan := hugo.Data.plan -}}
+{{- $prog := hugo.Data.progress | default dict -}}
+{{- $checked := $prog.checked | default dict -}}
+{{- $total := 0 -}}{{- $done := 0 -}}
+{{- $taskmap := dict -}}
+{{- range $plan.days -}}
+  {{- range .tasks -}}
+    {{- $total = add $total 1 -}}
+    {{- if index $checked .id -}}{{- $done = add $done 1 -}}{{- end -}}
+    {{- $taskmap = merge $taskmap (dict .id (dict "k" .kind "t" .text)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $pct := 0 -}}{{- if gt $total 0 -}}{{- $pct = div (mul $done 100) $total -}}{{- end -}}
+{{- $today := now.Format "2006-01-02" -}}
+{{- $daysDone := 0 -}}
+{{- range $plan.days -}}
+  {{- $dt := len .tasks -}}{{- $dd := 0 -}}
+  {{- range .tasks -}}{{- if index $checked .id -}}{{- $dd = add $dd 1 -}}{{- end -}}{{- end -}}
+  {{- if and (gt $dt 0) (eq $dd $dt) -}}{{- $daysDone = add $daysDone 1 -}}{{- end -}}
+{{- end -}}
+
+<header class="page-header">
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}
+    <div class="post-description">{{ . | markdownify }}</div>
+    {{- end }}
+</header>
+
+<section class="plan-summary" id="plan-summary">
+    <div class="plan-bar" role="progressbar" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="总进度">
+        <span id="bar-all" style="width: {{ $pct }}%"></span>
+    </div>
+    <div class="plan-chips">
+        <div class="chip"><b id="st-pct">{{ $pct }}%</b><span>总进度</span></div>
+        <div class="chip"><b id="st-done">{{ $done }}/{{ $total }}</b><span>已完成项</span></div>
+        <div class="chip"><b id="st-days">{{ $daysDone }}</b><span>已打卡天数</span></div>
+        <div class="chip"><b id="st-week">0%</b><span>本周进度</span></div>
+    </div>
+    <p class="plan-hint">
+        勾选即打卡 · 保存后几秒内自动重建博客 · 换设备勾选前点一次「设置口令」即可
+        <button type="button" class="plan-btn" id="btn-key">🔑 设置口令</button>
+        <a class="plan-btn" href="{{ "log/" | relURL }}">打卡日志 →</a>
+    </p>
+</section>
+
+<div class="plan-weeks">
+{{- range $plan.weeks }}
+    {{- $w := . -}}
+    {{- $wt := 0 -}}{{- $wd := 0 -}}
+    {{- range $plan.days -}}
+        {{- if eq (int .week) $w.n -}}
+            {{- range .tasks -}}{{- $wt = add $wt 1 -}}{{- if index $checked .id -}}{{- $wd = add $wd 1 -}}{{- end -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $wp := 0 -}}{{- if gt $wt 0 -}}{{- $wp = div (mul $wd 100) $wt -}}{{- end -}}
+    <details class="week" data-week="{{ $w.n }}"{{ if eq $w.n 1 }} open{{ end }}>
+        <summary class="week-sum">
+            <span class="wk-no">W{{ $w.n }}</span>
+            <span class="wk-theme">{{ $w.theme }}</span>
+            <span class="wk-range">{{ (time $w.start).Format "01/02" }}–{{ (time $w.end).Format "01/02" }}</span>
+            <span class="wk-mini" aria-hidden="true"><i data-week-bar="{{ $w.n }}" style="width: {{ $wp }}%"></i></span>
+            <span class="wk-cnt" data-week-cnt="{{ $w.n }}">{{ $wd }}/{{ $wt }}</span>
+        </summary>
+        <div class="week-body">
+            <p class="week-goal">🎯 本周目标：{{ $w.goal }}</p>
+            {{- range $plan.days }}
+                {{- if eq (int .week) $w.n }}
+                    {{- $d := . -}}
+                    {{- $dt := len $d.tasks -}}{{- $dd := 0 -}}
+                    {{- range $d.tasks -}}{{- if index $checked .id -}}{{- $dd = add $dd 1 -}}{{- end -}}{{- end -}}
+            <article class="day{{ if and (gt $dt 0) (eq $dd $dt) }} is-done{{ end }}{{ if eq $d.date $today }} is-today{{ end }}" id="{{ $d.date }}" data-date="{{ $d.date }}">
+                <div class="day-head">
+                    <div class="day-date"><b>{{ $d.weekday }}</b><span>{{ substr $d.date 5 5 }}</span></div>
+                    <h3 class="day-title">{{ $d.title }}</h3>
+                    <div class="day-meta"><span data-day-cnt>{{ $dd }}/{{ $dt }}</span> · {{ $d.minutes }} 分钟</div>
+                </div>
+                <ul class="tasks">
+                    {{- range $d.tasks }}
+                    {{- $isDone := index $checked .id }}
+                    <li class="task k-{{ .cls }}{{ if $isDone }} is-done{{ end }}" data-task="{{ .id }}">
+                        <label>
+                            <input type="checkbox" data-id="{{ .id }}"{{ if $isDone }} checked{{ end }} aria-label="{{ .text }}">
+                            <span class="badge">{{ .kind }}</span>
+                            <span class="task-text">{{ .text }}</span>
+                            <span class="task-min">{{ .min }}′</span>
+                        </label>
+                    </li>
+                    {{- end }}
+                </ul>
+            </article>
+                {{- end }}
+            {{- end }}
+        </div>
+    </details>
+{{- end }}
+</div>
+
+<section class="plan-log" id="plan-log">
+    <h2>最近打卡</h2>
+    <ol id="log-list" class="log-list"></ol>
+    <p class="plan-hint" id="log-empty">还没有打卡记录，完成第一项就会出现在这里。</p>
+</section>
+
+<div id="plan-toast" role="status" aria-live="polite"></div>
+
+<script>
+window.__PLAN__ = {"checked": {{ $checked | jsonify | safeJS }}, "tasks": {{ $taskmap | jsonify | safeJS }}, "total": {{ $total }}};
+</script>
+<script>
+(function () {
+    var P = window.__PLAN__ || { checked: {}, tasks: {}, total: 0 };
+    var KEY_STORE = 'panye_plan_key';
+    var checked = Object.assign({}, P.checked);
+    var toastTimer = null;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function localDate() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+    function toast(msg) {
+        var el = document.getElementById('plan-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    }
+    function setText(sel, v) { var el = document.querySelector(sel); if (el) el.textContent = v; }
+    function getKey(force) {
+        var k = localStorage.getItem(KEY_STORE) || '';
+        if (!k || force) {
+            var input = prompt('输入打卡口令（只需输一次，本浏览器会记住）', '');
+            if (input && input.trim()) { k = input.trim(); localStorage.setItem(KEY_STORE, k); }
+        }
+        return (localStorage.getItem(KEY_STORE) || '').trim();
+    }
+    async function send(id, done, retried) {
+        var r = await fetch('/api/plan/toggle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Plan-Key': getKey(false) },
+            body: JSON.stringify({ id: id, done: done })
+        });
+        if (r.status === 401 && !retried) {
+            localStorage.removeItem(KEY_STORE);
+            return send(id, done, true);
+        }
+        if (!r.ok) throw new Error(r.status === 401 ? '口令不对' : 'HTTP ' + r.status);
+        return r.json();
+    }
+
+    function currentWeek() {
+        var t = localDate();
+        var cur = null;
+        document.querySelectorAll('details.week').forEach(function (w) {
+            var fd = w.querySelector('.day');
+            if (!fd) return;
+            var days = w.querySelectorAll('.day');
+            var last = days[days.length - 1];
+            if (t >= fd.dataset.date && t <= last.dataset.date) cur = w;
+        });
+        return cur;
+    }
+
+    function refresh() {
+        var total = 0, done = 0, daysDone = 0, weekDone = 0, weekTotal = 0;
+        var cw = currentWeek();
+        document.querySelectorAll('.day').forEach(function (day) {
+            var boxes = day.querySelectorAll('input[data-id]');
+            var t = boxes.length, d = 0;
+            boxes.forEach(function (b) { if (b.checked) d++; });
+            total += t; done += d;
+            var cnt = day.querySelector('[data-day-cnt]');
+            if (cnt) cnt.textContent = d + '/' + t;
+            day.classList.toggle('is-done', t > 0 && d === t);
+            if (t > 0 && d === t) daysDone++;
+            if (cw && cw.contains(day)) { weekTotal += t; weekDone += d; }
+        });
+        document.querySelectorAll('details.week').forEach(function (w) {
+            var boxes = w.querySelectorAll('input[data-id]');
+            var t = boxes.length, d = 0;
+            boxes.forEach(function (b) { if (b.checked) d++; });
+            var bar = w.querySelector('[data-week-bar]');
+            var cnt = w.querySelector('[data-week-cnt]');
+            if (bar) bar.style.width = (t ? Math.round(d * 100 / t) : 0) + '%';
+            if (cnt) cnt.textContent = d + '/' + t;
+        });
+        var pct = total ? Math.round(done * 100 / total) : 0;
+        setText('#st-pct', pct + '%');
+        setText('#st-done', done + '/' + total);
+        setText('#st-days', String(daysDone));
+        setText('#st-week', (weekTotal ? Math.round(weekDone * 100 / weekTotal) : 0) + '%');
+        var barAll = document.getElementById('bar-all');
+        if (barAll) barAll.style.width = pct + '%';
+    }
+
+    function renderLog() {
+        var list = document.getElementById('log-list');
+        var empty = document.getElementById('log-empty');
+        if (!list) return;
+        var ids = Object.keys(checked);
+        ids.sort(function (a, b) { return String(checked[b]).localeCompare(String(checked[a])); });
+        list.innerHTML = '';
+        if (empty) empty.style.display = ids.length ? 'none' : '';
+        ids.slice(0, 40).forEach(function (id) {
+            var meta = P.tasks[id] || { t: id, k: '' };
+            var li = document.createElement('li');
+            var tm = String(checked[id]).replace('T', ' ');
+            var s1 = document.createElement('span'); s1.className = 'log-time'; s1.textContent = tm.slice(5, 16);
+            var s2 = document.createElement('span'); s2.className = 'log-k'; s2.textContent = meta.k;
+            var s3 = document.createElement('span'); s3.className = 'log-text'; s3.textContent = meta.t;
+            li.appendChild(s1); li.appendChild(s2); li.appendChild(s3);
+            list.appendChild(li);
+        });
+    }
+
+    document.addEventListener('change', async function (e) {
+        var cb = e.target.closest ? e.target.closest('input[type=checkbox][data-id]') : null;
+        if (!cb) return;
+        var id = cb.dataset.id;
+        var want = cb.checked;
+        var li = cb.closest('.task');
+        cb.disabled = true;
+        try {
+            var res = await send(id, want, false);
+            if (want) { checked[id] = res.at || new Date().toISOString(); } else { delete checked[id]; }
+            if (li) li.classList.toggle('is-done', want);
+            refresh();
+            renderLog();
+            toast(want ? '✓ 已打卡，博客更新中…' : '已取消打卡');
+        } catch (err) {
+            cb.checked = !want;
+            toast('保存失败：' + err.message);
+        } finally {
+            cb.disabled = false;
+        }
+    });
+
+    var keyBtn = document.getElementById('btn-key');
+    if (keyBtn) keyBtn.addEventListener('click', function () {
+        var k = getKey(true);
+        toast(k ? '口令已保存到本浏览器' : '未设置口令');
+    });
+
+    // 用浏览器本地日期标记「今天」，并展开当前周
+    var today = localDate();
+    var cur = null;
+    document.querySelectorAll('.day').forEach(function (day) {
+        var isToday = day.dataset.date === today;
+        day.classList.toggle('is-today', isToday);
+        if (isToday) cur = day.closest('details.week');
+    });
+    if (cur) {
+        document.querySelectorAll('details.week').forEach(function (w) { w.open = (w === cur); });
+        if (!document.querySelector('.day.is-today.is-done')) {
+            setTimeout(function () { cur.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+        }
+    }
+
+    refresh();
+    renderLog();
+})();
+</script>
+{{- end }}
