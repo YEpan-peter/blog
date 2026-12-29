@@ -74,6 +74,11 @@ enableRobotsTXT = true
     url = '/search/'
     weight = 40
   [[menu.main]]
+    identifier = 'photos'
+    name = '照片'
+    url = '/photos/'
+    weight = 45
+  [[menu.main]]
     identifier = 'game'
     name = '打 Bug'
     url = '/game/'

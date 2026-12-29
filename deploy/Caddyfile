@@ -18,6 +18,20 @@
 		reverse_proxy host.docker.internal:8787
 	}
 
+	# /photos 不带斜杠时补上（相册页用相对路径，必须有结尾斜杠）
+	redir /photos /photos/ permanent
+
+	# 家庭照片：静态相册，basic_auth 密码保护（用户 panye）
+	handle_path /photos/* {
+		basic_auth {
+			panye {$PHOTOS_PASS_HASH}
+		}
+		header X-Robots-Tag "noindex, nofollow"
+		header -Server
+		root * /srv/photos
+		file_server
+	}
+
 	file_server
 
 	log {

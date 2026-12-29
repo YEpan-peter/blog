@@ -15,6 +15,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ../public:/srv/blog:ro
+      - /root/photos:/srv/photos:ro
       - caddy_data:/data
       - caddy_config:/config
 
