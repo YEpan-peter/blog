@@ -79,6 +79,11 @@ enableRobotsTXT = true
     url = '/photos/'
     weight = 45
   [[menu.main]]
+    identifier = 'sudoku'
+    name = '数独'
+    url = '/sudoku/'
+    weight = 47
+  [[menu.main]]
     identifier = 'game'
     name = '打 Bug'
     url = '/game/'

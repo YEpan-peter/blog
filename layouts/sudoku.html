@@ -1,0 +1,579 @@
+{{- define "main" }}
+{{- $puz := resources.Get "sudoku/puzzles.json" }}
+<!--
+  数独页面（panye.blog/sudoku/）。
+  内核思路（格子相邻关系、笔记清除、按答案校验）与 200 道题库改自开源项目 luruf/nosku：
+  https://github.com/luruf/nosku  ·  MIT License  ·  Copyright (c) 2026 luruf
+  界面、样式与交互按本站风格重写；完整许可文本见 assets/sudoku/NOSKU-LICENSE.txt。
+-->
+<header class="page-header">
+    <h1>{{ .Title }}</h1>
+    {{- if .Description }}
+    <div class="post-description">{{ .Description | markdownify }}</div>
+    {{- end }}
+</header>
+
+{{- with .Content }}
+<div class="post-content md-content">{{ . }}</div>
+{{- end }}
+
+<section class="sd" id="sudoku" aria-label="数独">
+    <div class="sd-hud">
+        <div class="sd-hstat"><span class="sd-hval" id="sd-time">00:00</span><span class="sd-hkey">用时</span></div>
+        <div class="sd-hstat"><span class="sd-hval" id="sd-mistakes">0</span><span class="sd-hkey">错误</span></div>
+        <div class="sd-hstat"><span class="sd-hval" id="sd-best">--:--</span><span class="sd-hkey">最佳</span></div>
+        <button class="sd-btn sd-new" id="sd-new" type="button">新局</button>
+    </div>
+
+    <div class="sd-diffs" id="sd-diffs" role="group" aria-label="难度"></div>
+
+    <div class="sd-board-wrap">
+        <div class="sd-board" id="sd-board" role="grid" aria-label="数独棋盘"></div>
+        <div class="sd-win" id="sd-win" hidden>
+            <p class="sd-win-title">完成！</p>
+            <p class="sd-win-sub" id="sd-win-sub"></p>
+            <button class="sd-btn" id="sd-again" type="button">再来一局</button>
+        </div>
+    </div>
+
+    <div class="sd-tools">
+        <button class="sd-tool" id="sd-undo" type="button" title="快捷键：Z">撤销</button>
+        <button class="sd-tool" id="sd-erase" type="button" title="快捷键：Backspace">擦除</button>
+        <button class="sd-tool" id="sd-notes" type="button" aria-pressed="false" title="快捷键：N">笔记</button>
+        <button class="sd-tool" id="sd-hint" type="button" title="快捷键：H">提示</button>
+    </div>
+
+    <div class="sd-pad" id="sd-pad" role="group" aria-label="数字键盘"></div>
+
+    <p class="sd-tip" id="sd-tip" aria-live="polite"></p>
+    <p class="sd-credit">题库与解题内核来自 <a href="https://github.com/luruf/nosku" rel="noopener" target="_blank">luruf/nosku</a>（MIT License），界面按本站风格改写。进度和纪录只存在你自己的浏览器里。</p>
+</section>
+
+<script type="application/json" id="sd-data">{{ $puz.Content | safeJS }}</script>
+<script>
+(function () {
+    'use strict';
+
+    var root = document.getElementById('sudoku');
+    if (!root) return;
+
+    // ---------- 数据 ----------
+    var BANK = {};
+    try { BANK = JSON.parse(document.getElementById('sd-data').textContent); } catch (e) { BANK = {}; }
+    var DIFFS = [
+        { key: 'easy', name: '简单' },
+        { key: 'medium', name: '中等' },
+        { key: 'hard', name: '困难' },
+        { key: 'diabolical', name: '炼狱' }
+    ];
+    var K_PROG = 'panye-sudoku-progress-v1';
+    var K_BEST = 'panye-sudoku-best-v1';
+    var K_DONE = 'panye-sudoku-done-v1';
+
+    // 与 nosku 相同的 9x9 题目结构：puzzle / solution 为 81 位数字字符串，'0' 表示空
+    var PEERS = (function () {
+        var out = [];
+        for (var i = 0; i < 81; i++) {
+            var r = Math.floor(i / 9), c = i % 9;
+            var br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+            var set = {};
+            for (var k = 0; k < 9; k++) { set[r * 9 + k] = 1; set[k * 9 + c] = 1; }
+            for (var dr = 0; dr < 3; dr++) {
+                for (var dc = 0; dc < 3; dc++) set[(br + dr) * 9 + bc + dc] = 1;
+            }
+            delete set[i];
+            out.push(Object.keys(set).map(Number));
+        }
+        return out;
+    })();
+    var PEER_SET = PEERS.map(function (list) {
+        var arr = new Uint8Array(81);
+        for (var k = 0; k < list.length; k++) arr[list[k]] = 1;
+        return arr;
+    });
+
+    // ---------- DOM ----------
+    var boardEl = document.getElementById('sd-board');
+    var diffsEl = document.getElementById('sd-diffs');
+    var padEl = document.getElementById('sd-pad');
+    var timeEl = document.getElementById('sd-time');
+    var mistEl = document.getElementById('sd-mistakes');
+    var bestEl = document.getElementById('sd-best');
+    var newBtn = document.getElementById('sd-new');
+    var undoBtn = document.getElementById('sd-undo');
+    var eraseBtn = document.getElementById('sd-erase');
+    var notesBtn = document.getElementById('sd-notes');
+    var hintBtn = document.getElementById('sd-hint');
+    var tipEl = document.getElementById('sd-tip');
+    var winEl = document.getElementById('sd-win');
+    var winSub = document.getElementById('sd-win-sub');
+    var againBtn = document.getElementById('sd-again');
+
+    var TIP_DEFAULT = '点空格选中，再点下面的数字填入；键盘也行：方向键移动，1–9 填写，Backspace 擦除，N 切换笔记，Z 撤销，H 提示。';
+    var TIP_NOTES = '笔记模式：点的数字会记成候选小字，不会填入答案；再点一次「笔记」退出。';
+
+    function setTip(text) { tipEl.textContent = text; }
+    function fmt(sec) {
+        sec = Math.max(0, sec | 0);
+        var m = Math.floor(sec / 60), s = sec % 60;
+        var h = Math.floor(m / 60); m = m % 60;
+        var mm = (m < 10 ? '0' : '') + m, ss = (s < 10 ? '0' : '') + s;
+        return h ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+    }
+    function diffName(key) {
+        for (var i = 0; i < DIFFS.length; i++) if (DIFFS[i].key === key) return DIFFS[i].name;
+        return key;
+    }
+    function loadJSON(key, fallback) {
+        try {
+            var raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    // ---------- 状态 ----------
+    var S = {
+        diff: 'easy', puz: null, solArr: null, given: null, values: null, notes: null,
+        sel: -1, notesMode: false, elapsed: 0, mistakes: 0, hints: 0,
+        undo: [], won: false
+    };
+
+    // ---------- 构建界面 ----------
+    var cells = [];
+    for (var ci = 0; ci < 81; ci++) {
+        var cell = document.createElement('div');
+        cell.className = 'sd-cell';
+        cell.setAttribute('role', 'gridcell');
+        cell.dataset.i = ci;
+        var r = Math.floor(ci / 9), c = ci % 9;
+        var base = 'sd-cell';
+        if (c === 2 || c === 5) base += ' rc';
+        if (r === 2 || r === 5) base += ' bc';
+        var vEl = document.createElement('span');
+        vEl.className = 'sd-v';
+        var nEl = document.createElement('div');
+        nEl.className = 'sd-notes';
+        var nSpans = [];
+        for (var nk = 1; nk <= 9; nk++) {
+            var sp = document.createElement('span');
+            nEl.appendChild(sp);
+            nSpans.push(sp);
+        }
+        cell.appendChild(vEl);
+        cell.appendChild(nEl);
+        boardEl.appendChild(cell);
+        cells.push({ el: cell, v: vEl, nt: nSpans, base: base });
+    }
+
+    var pad = {};
+    for (var pn = 1; pn <= 9; pn++) {
+        var pb = document.createElement('button');
+        pb.type = 'button';
+        pb.className = 'sd-num';
+        pb.setAttribute('aria-label', '填入 ' + pn);
+        var pNum = document.createElement('span');
+        pNum.textContent = String(pn);
+        var pCnt = document.createElement('small');
+        pCnt.textContent = '9';
+        pb.appendChild(pNum);
+        pb.appendChild(pCnt);
+        (function (num) {
+            pb.addEventListener('click', function () { place(num); });
+        })(pn);
+        padEl.appendChild(pb);
+        pad[pn] = { el: pb, cnt: pCnt };
+    }
+
+    DIFFS.forEach(function (d) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sd-diff';
+        b.dataset.key = d.key;
+        b.textContent = d.name;
+        b.addEventListener('click', function () { newGame(d.key); });
+        diffsEl.appendChild(b);
+    });
+
+    // ---------- 渲染 ----------
+    function renderCells() {
+        var selVal = S.sel >= 0 && S.values ? S.values[S.sel] : 0;
+        var selPeers = S.sel >= 0 ? PEER_SET[S.sel] : null;
+        for (var i = 0; i < 81; i++) {
+            var cell = cells[i];
+            var v = S.values[i], g = S.given[i];
+            var cls = cell.base;
+            if (g) cls += ' given';
+            else if (v) cls += ' user';
+            if (S.sel === i) cls += ' sel';
+            else if (selPeers && selPeers[i]) cls += ' peer';
+            if (selVal && v === selVal && S.sel !== i) cls += ' same';
+            if (v && !g && v !== S.solArr[i]) cls += ' wrong';
+            var hasNotes = !v && S.notes[i] !== 0;
+            if (hasNotes) {
+                cls += ' has-notes';
+                var mask = S.notes[i];
+                for (var k = 0; k < 9; k++) {
+                    cell.nt[k].textContent = (mask & (1 << (k + 1))) ? String(k + 1) : '';
+                }
+            }
+            cell.el.className = cls;
+            cell.v.textContent = v ? String(v) : '';
+        }
+    }
+
+    function updatePad() {
+        var counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        for (var i = 0; i < 81; i++) if (S.values[i]) counts[S.values[i]]++;
+        for (var n = 1; n <= 9; n++) {
+            var left = 9 - counts[n];
+            pad[n].cnt.textContent = String(left > 0 ? left : 0);
+            pad[n].el.classList.toggle('done', left <= 0);
+        }
+    }
+
+    function syncDiffUI() {
+        for (var i = 0; i < diffsEl.children.length; i++) {
+            var b = diffsEl.children[i];
+            b.classList.toggle('on', b.dataset.key === S.diff);
+            b.setAttribute('aria-pressed', String(b.dataset.key === S.diff));
+        }
+    }
+
+    function renderHud() {
+        timeEl.textContent = fmt(S.elapsed);
+        mistEl.textContent = String(S.mistakes);
+        var bests = loadJSON(K_BEST, {});
+        bestEl.textContent = bests[S.diff] ? fmt(bests[S.diff]) : '--:--';
+        undoBtn.disabled = S.won || S.undo.length === 0;
+        eraseBtn.disabled = S.won;
+        hintBtn.disabled = S.won;
+        notesBtn.disabled = S.won;
+        notesBtn.setAttribute('aria-pressed', String(S.notesMode));
+        updatePad();
+        syncDiffUI();
+    }
+
+    function renderAll() {
+        renderCells();
+        renderHud();
+    }
+
+    // ---------- 存档 ----------
+    function save() {
+        if (!S.puz || S.won) return;
+        saveJSON(K_PROG, {
+            diff: S.diff, id: S.puz.id,
+            values: Array.from(S.values), notes: Array.from(S.notes),
+            elapsed: S.elapsed, mistakes: S.mistakes, hints: S.hints,
+            notesMode: S.notesMode, sel: S.sel
+        });
+    }
+
+    function pushUndo() {
+        S.undo.push({ v: Array.from(S.values), n: Array.from(S.notes) });
+        if (S.undo.length > 300) S.undo.shift();
+    }
+
+    function afterChange() {
+        renderAll();
+        save();
+    }
+
+    function firstEmpty() {
+        for (var i = 0; i < 81; i++) if (!S.given[i] && S.values[i] === 0) return i;
+        return -1;
+    }
+
+    function hasProgress() {
+        for (var i = 0; i < 81; i++) {
+            if (!S.given[i] && (S.values[i] !== 0 || S.notes[i] !== 0)) return true;
+        }
+        return false;
+    }
+
+    function findRec(diff, id) {
+        var list = BANK[diff] || [];
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+        return null;
+    }
+
+    function isSolvedValues(values, solution) {
+        for (var i = 0; i < 81; i++) {
+            if ((Number(values[i]) || 0) !== solution.charCodeAt(i) - 48) return false;
+        }
+        return true;
+    }
+
+    // ---------- 开局 / 读档 ----------
+    function initGame(rec, diff, saved) {
+        S.diff = diff;
+        S.puz = { id: rec.id, puzzle: rec.puzzle, solution: rec.solution };
+        S.given = new Uint8Array(81);
+        S.values = new Uint8Array(81);
+        S.notes = new Uint16Array(81);
+        S.solArr = new Uint8Array(81);
+        for (var i = 0; i < 81; i++) {
+            var d = rec.puzzle.charCodeAt(i) - 48;
+            S.given[i] = d ? 1 : 0;
+            S.values[i] = d;
+            S.solArr[i] = rec.solution.charCodeAt(i) - 48;
+        }
+        S.undo = [];
+        S.won = false;
+        S.notesMode = false;
+        S.elapsed = 0;
+        S.mistakes = 0;
+        S.hints = 0;
+        S.sel = firstEmpty();
+
+        if (saved) {
+            for (i = 0; i < 81; i++) {
+                if (S.given[i]) continue;
+                var v = Number(saved.values[i]) || 0;
+                S.values[i] = (v >= 1 && v <= 9) ? v : 0;
+                S.notes[i] = S.values[i] ? 0 : ((Number(saved.notes[i]) || 0) & 0x3fe);
+            }
+            S.elapsed = Math.max(0, Number(saved.elapsed) || 0);
+            S.mistakes = Math.max(0, Number(saved.mistakes) || 0);
+            S.hints = Math.max(0, Number(saved.hints) || 0);
+            S.notesMode = !!saved.notesMode;
+            if (saved.sel >= 0 && saved.sel < 81) S.sel = saved.sel;
+        }
+
+        winEl.hidden = true;
+        renderAll();
+        if (!saved) setTip(TIP_DEFAULT);
+        startTimer();
+        if (!saved) save();
+    }
+
+    function newGame(diff, force) {
+        if (!BANK[diff] || !BANK[diff].length) return;
+        if (!force && !S.won && S.puz && hasProgress()) {
+            if (!window.confirm('当前这局的进度会被放弃，确定开新局吗？')) return;
+        }
+        var list = BANK[diff];
+        var done = loadJSON(K_DONE, {});
+        var pool = list.filter(function (p) { return !done[p.id]; });
+        var recycled = false;
+        if (!pool.length) { pool = list; recycled = true; }
+        if (pool.length > 1 && S.puz) {
+            var other = pool.filter(function (p) { return p.id !== S.puz.id; });
+            if (other.length) pool = other;
+        }
+        var rec = pool[Math.floor(Math.random() * pool.length)];
+        initGame(rec, diff, null);
+        if (recycled) setTip('「' + diffName(diff) + '」这一档的 ' + list.length + ' 道题都做过了，随机再抽一道。' +
+            '想从头刷一遍可以清掉浏览器的本站数据。');
+    }
+
+    // ---------- 计时 ----------
+    var timerId = null;
+    function startTimer() {
+        if (timerId) clearInterval(timerId);
+        timerId = setInterval(function () {
+            if (S.won || document.hidden) return;
+            S.elapsed++;
+            timeEl.textContent = fmt(S.elapsed);
+            if (S.elapsed % 10 === 0) save();
+        }, 1000);
+    }
+
+    // ---------- 游戏操作 ----------
+    function select(i) {
+        if (i < 0 || i > 80) return;
+        S.sel = i;
+        renderCells();
+    }
+
+    function place(n) {
+        if (S.won || !S.puz) return;
+        var i = S.sel;
+        if (i < 0) { setTip('先点选一个格子，再点数字。'); return; }
+        if (S.given[i]) { setTip('给定的数字不能改，换个空格吧。'); return; }
+
+        if (S.notesMode) {
+            if (S.values[i]) return;
+            pushUndo();
+            S.notes[i] ^= (1 << n);
+            afterChange();
+            return;
+        }
+
+        // 同一个数字再按一次 = 擦掉
+        if (S.values[i] === n) {
+            pushUndo();
+            S.values[i] = 0;
+            afterChange();
+            checkWin();
+            return;
+        }
+
+        pushUndo();
+        S.values[i] = n;
+        S.notes[i] = 0;
+        for (var k = 0; k < PEERS[i].length; k++) S.notes[PEERS[i][k]] &= ~(1 << n);
+
+        var ok = n === S.solArr[i];
+        if (!ok) S.mistakes++;
+        setTip(ok ? TIP_DEFAULT : '不对——这个数填错了，红色的格子要改掉。');
+        afterChange();
+        checkWin();
+    }
+
+    function erase() {
+        if (S.won || S.sel < 0) return;
+        var i = S.sel;
+        if (S.given[i]) return;
+        if (S.values[i] === 0 && S.notes[i] === 0) return;
+        pushUndo();
+        S.values[i] = 0;
+        S.notes[i] = 0;
+        afterChange();
+    }
+
+    function undo() {
+        if (S.won || S.undo.length === 0) return;
+        var st = S.undo.pop();
+        S.values = Uint8Array.from(st.v);
+        S.notes = Uint16Array.from(st.n);
+        afterChange();
+    }
+
+    function toggleNotes() {
+        if (S.won) return;
+        S.notesMode = !S.notesMode;
+        renderHud();
+        setTip(S.notesMode ? TIP_NOTES : TIP_DEFAULT);
+    }
+
+    function flash(i) {
+        var el = cells[i].el;
+        el.classList.remove('flash');
+        void el.offsetWidth;
+        el.classList.add('flash');
+        setTimeout(function () { el.classList.remove('flash'); }, 650);
+    }
+
+    function hint() {
+        if (S.won || !S.puz) return;
+        var i = S.sel;
+        if (i < 0 || S.given[i] || S.values[i] !== 0) {
+            // 没选中可填的空格：随机挑一个空格（都填满了就挑一个填错的数改对）
+            var empties = [];
+            for (var k = 0; k < 81; k++) if (!S.given[k] && S.values[k] === 0) empties.push(k);
+            if (!empties.length) {
+                // 没空格却还没赢：说明有填错的数，挑一个错的改对
+                for (k = 0; k < 81; k++) if (S.values[k] !== S.solArr[k]) { empties.push(k); break; }
+                if (!empties.length) return;
+            }
+            i = empties[Math.floor(Math.random() * empties.length)];
+        }
+        pushUndo();
+        var ans = S.solArr[i];
+        S.values[i] = ans;
+        S.notes[i] = 0;
+        for (var p = 0; p < PEERS[i].length; p++) S.notes[PEERS[i][p]] &= ~(1 << ans);
+        S.hints++;
+        S.sel = i;
+        afterChange();
+        flash(i);
+        setTip('提示已填好（本局已用 ' + S.hints + ' 次提示，用了提示就不计入最佳纪录了）。');
+        checkWin();
+    }
+
+    function checkWin() {
+        if (S.won) return;
+        for (var i = 0; i < 81; i++) if (S.values[i] !== S.solArr[i]) return;
+
+        S.won = true;
+        if (timerId) { clearInterval(timerId); timerId = null; }
+
+        var bests = loadJSON(K_BEST, {});
+        var prev = Number(bests[S.diff]) || 0;
+        var newBest = false;
+        if (S.hints === 0 && S.elapsed > 0 && (prev === 0 || S.elapsed < prev)) {
+            bests[S.diff] = S.elapsed;
+            saveJSON(K_BEST, bests);
+            newBest = true;
+        }
+        var done = loadJSON(K_DONE, {});
+        done[S.puz.id] = 1;
+        saveJSON(K_DONE, done);
+        try { localStorage.removeItem(K_PROG); } catch (e) {}
+
+        var lines = ['用时 ' + fmt(S.elapsed) + ' · 错误 ' + S.mistakes + ' 次 · 提示 ' + S.hints + ' 次'];
+        if (S.hints > 0) lines.push('用了提示，本局不计入「最佳」。');
+        else if (newBest) lines.push('刷新了「' + diffName(S.diff) + '」的最佳纪录！');
+        else if (prev > 0) lines.push('「' + diffName(S.diff) + '」最佳纪录 ' + fmt(prev) + '，再刷一次？');
+        else lines.push('这局没有计入「最佳档」。');
+        winSub.textContent = lines.join('\n');
+
+        S.sel = -1;
+        winEl.hidden = false;
+        renderCells();
+        renderHud();
+    }
+
+    // ---------- 事件 ----------
+    boardEl.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== boardEl && !(t.dataset && t.dataset.i !== undefined)) t = t.parentNode;
+        if (!t || t === boardEl) return;
+        select(Number(t.dataset.i));
+    });
+
+    newBtn.addEventListener('click', function () { newGame(S.diff); });
+    againBtn.addEventListener('click', function () { newGame(S.diff, true); });
+    undoBtn.addEventListener('click', undo);
+    eraseBtn.addEventListener('click', erase);
+    notesBtn.addEventListener('click', toggleNotes);
+    hintBtn.addEventListener('click', hint);
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        var t = ev.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        var k = ev.key;
+        if (k >= '1' && k <= '9') { place(Number(k)); ev.preventDefault(); return; }
+        if (k === 'Backspace' || k === 'Delete' || k === '0') { erase(); ev.preventDefault(); return; }
+        if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight') {
+            ev.preventDefault();
+            if (S.sel < 0) { select(0); return; }
+            var r = Math.floor(S.sel / 9), c = S.sel % 9;
+            if (k === 'ArrowUp') r = Math.max(0, r - 1);
+            else if (k === 'ArrowDown') r = Math.min(8, r + 1);
+            else if (k === 'ArrowLeft') c = Math.max(0, c - 1);
+            else c = Math.min(8, c + 1);
+            select(r * 9 + c);
+            return;
+        }
+        if (k === 'n' || k === 'N') { toggleNotes(); return; }
+        if (k === 'z' || k === 'Z') { undo(); return; }
+        if (k === 'h' || k === 'H') { hint(); return; }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) save();
+    });
+    window.addEventListener('pagehide', save);
+
+    // ---------- 启动：有存档就续上，否则开一局简单的 ----------
+    (function boot() {
+        var saved = loadJSON(K_PROG, null);
+        if (saved && BANK[saved.diff] && Array.isArray(saved.values) && saved.values.length === 81) {
+            var rec = findRec(saved.diff, saved.id);
+            if (rec && !isSolvedValues(saved.values, rec.solution)) {
+                initGame(rec, saved.diff, saved);
+                setTip(S.notesMode ? TIP_NOTES : '已恢复上次的进度。' + TIP_DEFAULT);
+                return;
+            }
+        }
+        newGame('easy', true);
+    })();
+})();
+</script>
+{{- end }}

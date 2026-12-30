@@ -1,14 +1,16 @@
 # 博客使用说明
 
-Hugo + PaperMod 静态博客，Caddy（Docker）提供 HTTPS。首页有终端打字机、学习统计、页脚每日一句、404 彩蛋和「打 Bug」小游戏（见文末）。
+Hugo + PaperMod 静态博客，Caddy（Docker）提供 HTTPS。首页有终端打字机、学习统计、页脚每日一句、404 彩蛋和「打 Bug」「数独」两个摸鱼小游戏（见文末）。
 
 ## 目录
 
 - `content/posts/` — 文章（Markdown）
-- `content/game.md` — 小游戏页面的标题和描述
+- `content/game.md` — 打 Bug 小游戏页面的标题和描述
+- `content/sudoku.md` — 数独页面的标题和描述
+- `assets/sudoku/puzzles.json` — 数独题库（200 题，简单/中等/困难/炼狱各 50），来自开源项目 nosku（MIT，许可文本 `NOSKU-LICENSE.txt`）
 - `hugo.toml` — 站点配置（标题、菜单、主题参数）
-- `layouts/` — 自定义模板：首页终端（`_partials/home_info.html`）、游戏页（`game.html`）、404（`404.html`）、页脚彩蛋（`_partials/extend_footer.html`）、控制台彩蛋（`_partials/extend_head.html`）
-- `assets/css/extended/custom.css` — 所有自定义样式（终端、统计卡、游戏、404）
+- `layouts/` — 自定义模板：首页终端（`_partials/home_info.html`）、游戏页（`game.html`）、数独页（`sudoku.html`）、404（`404.html`）、页脚彩蛋（`_partials/extend_footer.html`）、控制台彩蛋（`_partials/extend_head.html`）
+- `assets/css/extended/custom.css` — 所有自定义样式（终端、统计卡、游戏、数独、404）
 - `static/avatar.svg` — 站点头像 / favicon
 - `deploy/Caddyfile` — 反向代理 / 404 处理
 - `deploy/.env` — 域名（`BLOG_DOMAIN`、`OLD_DOMAIN`）+ 照片相册口令哈希（`PHOTOS_PASS_HASH`）；只存在服务器上，不进仓库

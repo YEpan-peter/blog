@@ -60,24 +60,36 @@
             <span class="stat-num" data-plan-pct>{{ $planPct }}%</span>
             <span class="stat-label">计划进度</span>
         </a>
-        <a class="hero-game" href="{{ "game/" | relURL }}" title="写累了？去打几只 Bug">
-            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                <g stroke="#3b4048" stroke-width="2.4" stroke-linecap="round" fill="none">
-                    <path d="M15 20 L7 15"/><path d="M15 26 L6 26"/><path d="M15 32 L7 37"/>
-                    <path d="M33 20 L41 15"/><path d="M33 26 L42 26"/><path d="M33 32 L41 37"/>
-                    <path d="M19 12 Q16 6 12 5"/><path d="M29 12 Q32 6 36 5"/>
-                </g>
-                <ellipse cx="24" cy="27" rx="12" ry="14" fill="#ef6a5a"/>
-                <path d="M24 13 V41" stroke="#c94f42" stroke-width="1.6" opacity=".55"/>
-                <circle cx="19.5" cy="24" r="2" fill="#a63a30" opacity=".8"/>
-                <circle cx="28.5" cy="24" r="2" fill="#a63a30" opacity=".8"/>
-                <circle cx="19.5" cy="32" r="2" fill="#a63a30" opacity=".8"/>
-                <circle cx="28.5" cy="32" r="2" fill="#a63a30" opacity=".8"/>
-                <circle cx="24" cy="12.5" r="6" fill="#2b2f36"/>
-                <circle cx="22" cy="11.5" r="1.4" fill="#fff"/><circle cx="26" cy="11.5" r="1.4" fill="#fff"/>
-            </svg>
-            摸鱼：打 Bug <span class="arr">→</span>
-        </a>
+        <div class="hero-games">
+            <a class="hero-game" href="{{ "game/" | relURL }}" title="写累了？去打几只 Bug">
+                <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                    <g stroke="#3b4048" stroke-width="2.4" stroke-linecap="round" fill="none">
+                        <path d="M15 20 L7 15"/><path d="M15 26 L6 26"/><path d="M15 32 L7 37"/>
+                        <path d="M33 20 L41 15"/><path d="M33 26 L42 26"/><path d="M33 32 L41 37"/>
+                        <path d="M19 12 Q16 6 12 5"/><path d="M29 12 Q32 6 36 5"/>
+                    </g>
+                    <ellipse cx="24" cy="27" rx="12" ry="14" fill="#ef6a5a"/>
+                    <path d="M24 13 V41" stroke="#c94f42" stroke-width="1.6" opacity=".55"/>
+                    <circle cx="19.5" cy="24" r="2" fill="#a63a30" opacity=".8"/>
+                    <circle cx="28.5" cy="24" r="2" fill="#a63a30" opacity=".8"/>
+                    <circle cx="19.5" cy="32" r="2" fill="#a63a30" opacity=".8"/>
+                    <circle cx="28.5" cy="32" r="2" fill="#a63a30" opacity=".8"/>
+                    <circle cx="24" cy="12.5" r="6" fill="#2b2f36"/>
+                    <circle cx="22" cy="11.5" r="1.4" fill="#fff"/><circle cx="26" cy="11.5" r="1.4" fill="#fff"/>
+                </svg>
+                摸鱼：打 Bug <span class="arr">→</span>
+            </a>
+            <a class="hero-game" href="{{ "sudoku/" | relURL }}" title="写累了？来盘数独">
+                <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                    <rect x="6" y="6" width="36" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="2.6"/>
+                    <path d="M18 6 V42 M30 6 V42 M6 18 H42 M6 30 H42" stroke="currentColor" stroke-width="1.6" opacity=".5"/>
+                    <rect x="8.5" y="8.5" width="7" height="7" fill="#79c0ff"/>
+                    <circle cx="24" cy="24" r="3.2" fill="#ef6a5a"/>
+                    <rect x="32.5" y="32.5" width="7" height="7" fill="#7ee787"/>
+                </svg>
+                摸鱼：数独 <span class="arr">→</span>
+            </a>
+        </div>
     </div>
 </section>
 
