@@ -8,6 +8,7 @@ services:
     environment:
       - BLOG_DOMAIN=${BLOG_DOMAIN}
       - OLD_DOMAIN=${OLD_DOMAIN}
+      - PHOTOS_PASS_HASH=${PHOTOS_PASS_HASH}
     ports:
       - "80:80"
       - "443:443"

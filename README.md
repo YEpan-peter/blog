@@ -11,8 +11,9 @@ Hugo + PaperMod 静态博客，Caddy（Docker）提供 HTTPS。首页有终端�
 - `assets/css/extended/custom.css` — 所有自定义样式（终端、统计卡、游戏、404）
 - `static/avatar.svg` — 站点头像 / favicon
 - `deploy/Caddyfile` — 反向代理 / 404 处理
-- `deploy/.env` — 域名（`BLOG_DOMAIN`、`OLD_DOMAIN`）
-- `deploy.sh` — 构建脚本
+- `deploy/.env` — 域名（`BLOG_DOMAIN`、`OLD_DOMAIN`）+ 照片相册口令哈希（`PHOTOS_PASS_HASH`）；只存在服务器上，不进仓库
+- `api/plan_api.py` — 打卡写接口 `/api/plan/*`（systemd 托管，监听 8787）；口令哈希 `api/key.sha256` 只在服务器上，不进仓库
+- `deploy.sh` — 构建脚本，构建完自动 commit + push 到 GitHub
 - `public/` — 构建产物（Caddy 直接托管，自动生成，勿手改）
 
 ## 写一篇新文章
@@ -41,7 +42,7 @@ summary: "一句话摘要，会显示在列表和搜索结果里。"
 
 ## 换域名（当前：`panye.blog`；旧域名 `jiexiaomi.cn` 301 跳转到新域名）
 
-1. 把新域名的 DNS 配好：`@` 的 A 记录指向本机 IP `<VPS_IP>`，`www` 做 CNAME 到根域名（或同样加 A 记录）。用 Cloudflare 的话代理要关闭（灰云 / DNS only），否则证书申请会被挡。
+1. 把新域名的 DNS 配好：`@` 的 A 记录指向本机公网 IP，`www` 做 CNAME 到根域名（或同样加 A 记录）。用 Cloudflare 的话代理要关闭（灰云 / DNS only），否则证书申请会被挡。
 2. 修改 `deploy/.env`：`BLOG_DOMAIN=新域名`；`OLD_DOMAIN=旧域名`（旧域名的所有路径会 301 到新域名；不再需要就删掉这行并删 Caddyfile 里对应块）。
 3. 执行 `./deploy.sh`，然后 `cd deploy && docker compose up -d --force-recreate`。
 4. DNS 生效后 Caddy 会自动申请新域名证书（失败每 60 秒重试一次，不用手动干预）。
@@ -49,7 +50,9 @@ summary: "一句话摘要，会显示在列表和搜索结果里。"
 ## 访问控制
 
 - 当前**无密码**，知道域名就能看；页面仍带 `X-Robots-Tag: noindex, nofollow`，不会被搜索引擎收录。
-- 想重新加密码：`docker run --rm caddy:2-alpine caddy hash-password --plaintext '新密码'`，在 `deploy/Caddyfile` 的站点块里加回 `basic_auth { blog <上一步的输出> }`，再 `cd deploy && docker compose up -d --force-recreate`。
+- 照片相册 `/photos/` 有 basic_auth（用户 `panye`）：口令哈希存在 `deploy/.env` 的 `PHOTOS_PASS_HASH`，`Caddyfile` 里写 `{$PHOTOS_PASS_HASH}`。
+- 改相册口令：`docker run --rm caddy:2-alpine caddy hash-password --plaintext '新密码'`，把输出用单引号包起来写进 `deploy/.env` 的 `PHOTOS_PASS_HASH=`，然后 `cd deploy && docker compose up -d --force-recreate`（改 .env 必须重建容器）。
+- 整个站点想加密码：在上面的站点块里加 `basic_auth { blog {$SITE_PASS_HASH} }`，同样把哈希放进 `.env`。
 
 ## 容器
 
@@ -76,3 +79,13 @@ docker compose down           # 停止
 | 404 页文案 | `layouts/404.html` |
 | 菜单里的「打 Bug」 | `hugo.toml` → `[[menu.main]]`（`identifier = 'game'`） |
 | 头像 / favicon | `static/avatar.svg` |
+
+## GitHub 备份
+
+源码公开镜像：<https://github.com/YEpan-peter/blog>（公开仓库）。**实际托管仍在 VPS**，GitHub 只是备份和展示。
+
+- 主题 PaperMod 是 git submodule（固定到某个提交）：克隆时用 `git clone --recurse-submodules git@github.com:YEpan-peter/blog.git`；改动过主题提交后记得 `git add themes/PaperMod`。
+- `./deploy.sh` 构建完会把已跟踪文件的改动自动 commit 并 push 到 GitHub；推送失败只打警告，不影响博客。
+- 不在仓库里的东西：`public/`、`resources/`、`deploy/.env`、`api/key.sha256`（打卡口令的 sha256，只在 VPS 上，`.gitignore` 已忽略）。
+- VPS 用 deploy key（只对这个仓库有写权限）推送：私钥 `/root/.ssh/id_ed25519_blog`，已写进仓库的 `core.sshCommand`；GitHub 端在仓库 Settings → Deploy keys。
+- 想手动推送：`cd /root/blog && git push`。

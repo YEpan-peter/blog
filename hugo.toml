@@ -1,4 +1,4 @@
-baseURL = 'https://jiexiaomi.cn/'
+baseURL = 'https://panye.blog/'
 locale = 'zh-cn'
 title = 'C++ 与 Linux 学习笔记'
 theme = 'PaperMod'
