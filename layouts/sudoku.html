@@ -50,10 +50,10 @@
     </div>
 
     <div class="sd-tools">
-        <button class="sd-tool" id="sd-undo" type="button" title="快捷键：Z">撤销</button>
-        <button class="sd-tool" id="sd-erase" type="button" title="快捷键：Backspace">擦除</button>
-        <button class="sd-tool" id="sd-notes" type="button" aria-pressed="false" title="快捷键：N">笔记</button>
-        <button class="sd-tool" id="sd-hint" type="button" title="快捷键：H">提示</button>
+        <button class="sd-tool" id="sd-undo" type="button" title="快捷键：Z" disabled>撤销</button>
+        <button class="sd-tool" id="sd-erase" type="button" title="快捷键：Backspace" disabled>擦除</button>
+        <button class="sd-tool" id="sd-notes" type="button" aria-pressed="false" title="快捷键：N" disabled>笔记</button>
+        <button class="sd-tool" id="sd-hint" type="button" title="快捷键：H" disabled>提示</button>
         <button class="sd-tool" id="sd-pause-btn" type="button" aria-pressed="false" title="快捷键：P" disabled>暂停</button>
     </div>
 
@@ -751,7 +751,6 @@
             if (!data || !data.easy || !data.easy.length) throw new Error('bad data');
             BANK = data;
             BANK_LOADED = true;
-            renderHud();
             boot();
         })
         .catch(function () {
