@@ -2,9 +2,12 @@
 {{- $puz := resources.Get "sudoku/puzzles.json" }}
 <!--
   数独页面（panye.blog/sudoku/）。
-  内核思路（格子相邻关系、笔记清除、按答案校验）与 200 道题库改自开源项目 luruf/nosku：
+  内核思路（格子相邻关系、笔记清除、按答案校验）与初始 200 道题库改自开源项目 luruf/nosku：
   https://github.com/luruf/nosku  ·  MIT License  ·  Copyright (c) 2026 luruf
   界面、样式与交互按本站风格重写；完整许可文本见 assets/sudoku/NOSKU-LICENSE.txt。
+  现行每档 200 道（共 800 道），新增题目取自公有领域的 Sudoku Exchange Puzzle Bank：
+  https://github.com/grantm/sudoku-exchange-puzzle-bank  ·  Public Domain (Unlicense)
+  题目由 QQWing 生成、Sukaku Explainer 评分，入库前逐题复核过唯一解。
 -->
 <header class="page-header">
     <h1>{{ .Title }}</h1>
@@ -46,7 +49,7 @@
     <div class="sd-pad" id="sd-pad" role="group" aria-label="数字键盘"></div>
 
     <p class="sd-tip" id="sd-tip" aria-live="polite"></p>
-    <p class="sd-credit">题库与解题内核来自 <a href="https://github.com/luruf/nosku" rel="noopener" target="_blank">luruf/nosku</a>（MIT License），界面按本站风格改写。进度和纪录只存在你自己的浏览器里。</p>
+    <p class="sd-credit">解题内核与最初题库来自 <a href="https://github.com/luruf/nosku" rel="noopener" target="_blank">luruf/nosku</a>（MIT License），新增题目来自公有领域的 <a href="https://github.com/grantm/sudoku-exchange-puzzle-bank" rel="noopener" target="_blank">Sudoku Exchange Puzzle Bank</a>，界面按本站风格改写。进度和纪录只存在你自己的浏览器里。</p>
 </section>
 
 <script type="application/json" id="sd-data">{{ $puz.Content | safeJS }}</script>
