@@ -2,5 +2,5 @@
 title: "数独"
 layout: "sudoku"
 url: "/sudoku/"
-description: "写不出来的时候，来盘数独换换脑子。题库与内核改自开源项目 nosku（MIT），新增题目来自公有领域的 Sudoku Exchange Puzzle Bank。"
+description: "写不出来的时候，来盘数独换换脑子。四档共 1600 道：前 200 道/档来自 Sudoku Exchange 题库（公有领域），后 200 道/档为本站自研生成、Sukaku Explainer 评分；可选题、可暂停。"
 ---

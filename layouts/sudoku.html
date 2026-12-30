@@ -1,13 +1,15 @@
 {{- define "main" }}
-{{- $puz := resources.Get "sudoku/puzzles.json" }}
 <!--
   数独页面（panye.blog/sudoku/）。
   内核思路（格子相邻关系、笔记清除、按答案校验）与初始 200 道题库改自开源项目 luruf/nosku：
   https://github.com/luruf/nosku  ·  MIT License  ·  Copyright (c) 2026 luruf
   界面、样式与交互按本站风格重写；完整许可文本见 assets/sudoku/NOSKU-LICENSE.txt。
-  现行每档 200 道（共 800 道），新增题目取自公有领域的 Sudoku Exchange Puzzle Bank：
-  https://github.com/grantm/sudoku-exchange-puzzle-bank  ·  Public Domain (Unlicense)
-  题目由 QQWing 生成、Sukaku Explainer 评分，入库前逐题复核过唯一解。
+  题库（static/sudoku/puzzles.json，每档 400 道共 1600 道）：
+    1–200 道来自公有领域的 Sudoku Exchange Puzzle Bank（https://github.com/grantm/sudoku-exchange-puzzle-bank ，
+    Public Domain / Unlicense，QQWing 生成、Sukaku Explainer 评分）；
+    201–400 道为本站自研生成器产出（随机终盘 → 唯一解约束下挖洞到 minimal → 回填定档 →
+    Sukaku Explainer v1.18.1 评分），逐题经独立求解器复核唯一解。
+  交互：难度选择 / 新局 / 选题面板（指定第 N 题、清空已完成记录）/ 暂停（P）/ 笔记 / 撤销 / 提示。
 -->
 <header class="page-header">
     <h1>{{ .Title }}</h1>
@@ -25,7 +27,10 @@
         <div class="sd-hstat"><span class="sd-hval" id="sd-time">00:00</span><span class="sd-hkey">用时</span></div>
         <div class="sd-hstat"><span class="sd-hval" id="sd-mistakes">0</span><span class="sd-hkey">错误</span></div>
         <div class="sd-hstat"><span class="sd-hval" id="sd-best">--:--</span><span class="sd-hkey">最佳</span></div>
-        <button class="sd-btn sd-new" id="sd-new" type="button">新局</button>
+        <div class="sd-hud-actions">
+            <button class="sd-btn ghost" id="sd-pick-open" type="button" disabled>选题</button>
+            <button class="sd-btn sd-new" id="sd-new" type="button" disabled>新局</button>
+        </div>
     </div>
 
     <div class="sd-diffs" id="sd-diffs" role="group" aria-label="难度"></div>
@@ -37,6 +42,11 @@
             <p class="sd-win-sub" id="sd-win-sub"></p>
             <button class="sd-btn" id="sd-again" type="button">再来一局</button>
         </div>
+        <div class="sd-pause" id="sd-pause" hidden>
+            <p class="sd-win-title">已暂停</p>
+            <p class="sd-win-sub">计时停止，棋盘暂时盖住。点「继续」或按 P 回来。</p>
+            <button class="sd-btn" id="sd-resume" type="button">继续</button>
+        </div>
     </div>
 
     <div class="sd-tools">
@@ -44,15 +54,32 @@
         <button class="sd-tool" id="sd-erase" type="button" title="快捷键：Backspace">擦除</button>
         <button class="sd-tool" id="sd-notes" type="button" aria-pressed="false" title="快捷键：N">笔记</button>
         <button class="sd-tool" id="sd-hint" type="button" title="快捷键：H">提示</button>
+        <button class="sd-tool" id="sd-pause-btn" type="button" aria-pressed="false" title="快捷键：P" disabled>暂停</button>
     </div>
 
     <div class="sd-pad" id="sd-pad" role="group" aria-label="数字键盘"></div>
 
     <p class="sd-tip" id="sd-tip" aria-live="polite"></p>
-    <p class="sd-credit">解题内核与最初题库来自 <a href="https://github.com/luruf/nosku" rel="noopener" target="_blank">luruf/nosku</a>（MIT License），新增题目来自公有领域的 <a href="https://github.com/grantm/sudoku-exchange-puzzle-bank" rel="noopener" target="_blank">Sudoku Exchange Puzzle Bank</a>，界面按本站风格改写。进度和纪录只存在你自己的浏览器里。</p>
+    <p class="sd-credit">解题内核与最初题库来自 <a href="https://github.com/luruf/nosku" rel="noopener" target="_blank">luruf/nosku</a>（MIT License），前 200 道/档来自公有领域的 <a href="https://github.com/grantm/sudoku-exchange-puzzle-bank" rel="noopener" target="_blank">Sudoku Exchange Puzzle Bank</a>，后 200 道/档为本站自研生成（Sukaku Explainer 评分），界面按本站风格改写。进度和纪录只存在你自己的浏览器里。</p>
+
+    <div class="sd-pick" id="sd-pick" hidden>
+        <div class="sd-pick-panel" role="dialog" aria-modal="true" aria-labelledby="sd-pick-title">
+            <div class="sd-pick-head">
+                <h2 id="sd-pick-title">选择题目</h2>
+                <button class="sd-pick-x" id="sd-pick-close" type="button" aria-label="关闭">×</button>
+            </div>
+            <div class="sd-pick-tabs" id="sd-pick-tabs"></div>
+            <p class="sd-pick-info" id="sd-pick-info"></p>
+            <div class="sd-pick-grid" id="sd-pick-grid"></div>
+            <div class="sd-pick-foot">
+                <button class="sd-btn ghost" id="sd-pick-rand" type="button">随机一道</button>
+                <button class="sd-btn ghost" id="sd-pick-clear" type="button">清空已完成记录</button>
+                <button class="sd-btn" id="sd-pick-close2" type="button">关闭</button>
+            </div>
+        </div>
+    </div>
 </section>
 
-<script type="application/json" id="sd-data">{{ $puz.Content | safeJS }}</script>
 <script>
 (function () {
     'use strict';
@@ -60,9 +87,11 @@
     var root = document.getElementById('sudoku');
     if (!root) return;
 
-    // ---------- 数据 ----------
-    var BANK = {};
-    try { BANK = JSON.parse(document.getElementById('sd-data').textContent); } catch (e) { BANK = {}; }
+    // ---------- 数据（题库为独立 JSON，按需 fetch） ----------
+    var BANK_URL = '{{ "sudoku/puzzles.json" | relURL }}';
+    var BANK = null;
+    var BANK_LOADED = false;
+    var BANK_IMPORTED = 200;  // 每档前 200 道来自 Sudoku Exchange Puzzle Bank，其余为本站自研
     var DIFFS = [
         { key: 'easy', name: '简单' },
         { key: 'medium', name: '中等' },
@@ -111,9 +140,18 @@
     var winEl = document.getElementById('sd-win');
     var winSub = document.getElementById('sd-win-sub');
     var againBtn = document.getElementById('sd-again');
+    var pickOpenBtn = document.getElementById('sd-pick-open');
+    var pauseBtn = document.getElementById('sd-pause-btn');
+    var pauseEl = document.getElementById('sd-pause');
+    var resumeBtn = document.getElementById('sd-resume');
+    var pickEl = document.getElementById('sd-pick');
+    var pickTabsEl = document.getElementById('sd-pick-tabs');
+    var pickGridEl = document.getElementById('sd-pick-grid');
+    var pickInfoEl = document.getElementById('sd-pick-info');
 
-    var TIP_DEFAULT = '点空格选中，再点下面的数字填入；键盘也行：方向键移动，1–9 填写，Backspace 擦除，N 切换笔记，Z 撤销，H 提示。';
+    var TIP_DEFAULT = '点空格选中，再点下面的数字填入；键盘也行：方向键移动，1–9 填写，Backspace 擦除，N 笔记，Z 撤销，H 提示，P 暂停。';
     var TIP_NOTES = '笔记模式：点的数字会记成候选小字，不会填入答案；再点一次「笔记」退出。';
+    var TIP_LOADING = '题库加载中…';
 
     function setTip(text) { tipEl.textContent = text; }
     function fmt(sec) {
@@ -141,7 +179,7 @@
     var S = {
         diff: 'easy', puz: null, solArr: null, given: null, values: null, notes: null,
         sel: -1, notesMode: false, elapsed: 0, mistakes: 0, hints: 0,
-        undo: [], won: false
+        undo: [], won: false, paused: false
     };
 
     // ---------- 构建界面 ----------
@@ -250,11 +288,17 @@
         mistEl.textContent = String(S.mistakes);
         var bests = loadJSON(K_BEST, {});
         bestEl.textContent = bests[S.diff] ? fmt(bests[S.diff]) : '--:--';
-        undoBtn.disabled = S.won || S.undo.length === 0;
-        eraseBtn.disabled = S.won;
-        hintBtn.disabled = S.won;
-        notesBtn.disabled = S.won;
+        var lock = S.won || S.paused;
+        undoBtn.disabled = lock || S.undo.length === 0;
+        eraseBtn.disabled = lock;
+        hintBtn.disabled = lock;
+        notesBtn.disabled = lock;
         notesBtn.setAttribute('aria-pressed', String(S.notesMode));
+        pauseBtn.disabled = S.won || !S.puz || !BANK_LOADED;
+        pauseBtn.textContent = S.paused ? '继续' : '暂停';
+        pauseBtn.setAttribute('aria-pressed', String(S.paused));
+        pickOpenBtn.disabled = !BANK_LOADED;
+        newBtn.disabled = !BANK_LOADED;
         updatePad();
         syncDiffUI();
     }
@@ -326,6 +370,8 @@
         }
         S.undo = [];
         S.won = false;
+        S.paused = false;
+        pauseEl.hidden = true;
         S.notesMode = false;
         S.elapsed = 0;
         S.mistakes = 0;
@@ -354,7 +400,7 @@
     }
 
     function newGame(diff, force) {
-        if (!BANK[diff] || !BANK[diff].length) return;
+        if (!BANK || !BANK[diff] || !BANK[diff].length) return;
         if (!force && !S.won && S.puz && hasProgress()) {
             if (!window.confirm('当前这局的进度会被放弃，确定开新局吗？')) return;
         }
@@ -378,7 +424,7 @@
     function startTimer() {
         if (timerId) clearInterval(timerId);
         timerId = setInterval(function () {
-            if (S.won || document.hidden) return;
+            if (S.won || S.paused || document.hidden) return;
             S.elapsed++;
             timeEl.textContent = fmt(S.elapsed);
             if (S.elapsed % 10 === 0) save();
@@ -387,13 +433,13 @@
 
     // ---------- 游戏操作 ----------
     function select(i) {
-        if (i < 0 || i > 80) return;
+        if (S.paused || i < 0 || i > 80) return;
         S.sel = i;
         renderCells();
     }
 
     function place(n) {
-        if (S.won || !S.puz) return;
+        if (S.won || S.paused || !S.puz) return;
         var i = S.sel;
         if (i < 0) { setTip('先点选一个格子，再点数字。'); return; }
         if (S.given[i]) { setTip('给定的数字不能改，换个空格吧。'); return; }
@@ -428,7 +474,7 @@
     }
 
     function erase() {
-        if (S.won || S.sel < 0) return;
+        if (S.won || S.paused || S.sel < 0) return;
         var i = S.sel;
         if (S.given[i]) return;
         if (S.values[i] === 0 && S.notes[i] === 0) return;
@@ -439,7 +485,7 @@
     }
 
     function undo() {
-        if (S.won || S.undo.length === 0) return;
+        if (S.won || S.paused || S.undo.length === 0) return;
         var st = S.undo.pop();
         S.values = Uint8Array.from(st.v);
         S.notes = Uint16Array.from(st.n);
@@ -447,10 +493,110 @@
     }
 
     function toggleNotes() {
-        if (S.won) return;
+        if (S.won || S.paused) return;
         S.notesMode = !S.notesMode;
         renderHud();
         setTip(S.notesMode ? TIP_NOTES : TIP_DEFAULT);
+    }
+
+    // ---------- 暂停 ----------
+    function pause() {
+        if (S.won || !S.puz || S.paused) return;
+        S.paused = true;
+        pauseEl.hidden = false;
+        renderHud();
+        setTip('已暂停：计时停止，棋盘已盖住。点「继续」或按 P 回来。');
+    }
+
+    function resume() {
+        if (!S.paused) return;
+        S.paused = false;
+        pauseEl.hidden = true;
+        renderHud();
+        setTip(S.notesMode ? TIP_NOTES : TIP_DEFAULT);
+    }
+
+    function togglePause() {
+        if (S.paused) resume(); else pause();
+    }
+
+    // ---------- 选题面板 ----------
+    var pickerOpen = false;
+    var pickDiff = 'easy';
+
+    function doneMap() { return loadJSON(K_DONE, {}); }
+
+    function openPicker() {
+        if (!BANK_LOADED) { setTip(TIP_LOADING); return; }
+        pickerOpen = true;
+        pickDiff = S.diff;
+        pickEl.hidden = false;
+        renderPicker();
+    }
+
+    function closePicker() {
+        pickerOpen = false;
+        pickEl.hidden = true;
+    }
+
+    function renderPicker() {
+        var done = doneMap();
+        pickTabsEl.innerHTML = '';
+        DIFFS.forEach(function (d) {
+            var list = BANK[d.key] || [];
+            var dn = 0;
+            for (var i = 0; i < list.length; i++) if (done[list[i].id]) dn++;
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'sd-pick-tab' + (d.key === pickDiff ? ' on' : '');
+            b.textContent = d.name + ' ' + dn + '/' + list.length;
+            b.addEventListener('click', function () { pickDiff = d.key; renderPicker(); });
+            pickTabsEl.appendChild(b);
+        });
+        var list = BANK[pickDiff] || [];
+        var cut = Math.min(BANK_IMPORTED, list.length);
+        pickInfoEl.textContent = '共 ' + list.length + ' 道：第 1–' + cut +
+            ' 道来自 Sudoku Exchange 题库（公有领域），第 ' + (cut + 1) + '–' + list.length +
+            ' 道为本站自研（Sukaku Explainer 评分）。带 ✓ 的已做过。';
+        pickGridEl.innerHTML = '';
+        for (var i = 0; i < list.length; i++) {
+            (function (idx) {
+                var p = list[idx];
+                var b = document.createElement('button');
+                b.type = 'button';
+                var cls = 'sd-pick-item';
+                if (done[p.id]) cls += ' done';
+                if (S.puz && S.puz.id === p.id) cls += ' cur';
+                b.className = cls;
+                b.textContent = String(idx + 1);
+                b.title = '第 ' + (idx + 1) + ' 题 · 评分 ' + p.rating +
+                    (idx < BANK_IMPORTED ? ' · 题库' : ' · 自研') +
+                    (done[p.id] ? ' · 已完成' : '');
+                b.addEventListener('click', function () { pickPuzzle(pickDiff, idx); });
+                pickGridEl.appendChild(b);
+            })(i);
+        }
+    }
+
+    function pickPuzzle(diff, idx) {
+        var rec = (BANK[diff] || [])[idx];
+        if (!rec) return;
+        closePicker();
+        if (S.puz && S.puz.id === rec.id && !S.won) {
+            if (S.paused) resume();
+            setTip('这就是当前的题目。');
+            return;
+        }
+        if (!S.won && S.puz && hasProgress()) {
+            if (!window.confirm('当前这局的进度会被放弃，确定换题吗？')) return;
+        }
+        initGame(rec, diff, null);
+    }
+
+    function clearDone() {
+        if (!window.confirm('清空所有难度下的「已完成」记录？（各档最佳用时不受影响）')) return;
+        try { localStorage.removeItem(K_DONE); } catch (e) {}
+        renderPicker();
     }
 
     function flash(i) {
@@ -462,7 +608,7 @@
     }
 
     function hint() {
-        if (S.won || !S.puz) return;
+        if (S.won || S.paused || !S.puz) return;
         var i = S.sel;
         if (i < 0 || S.given[i] || S.values[i] !== 0) {
             // 没选中可填的空格：随机挑一个空格（都填满了就挑一个填错的数改对）
@@ -523,6 +669,7 @@
 
     // ---------- 事件 ----------
     boardEl.addEventListener('click', function (ev) {
+        if (S.paused) return;
         var t = ev.target;
         while (t && t !== boardEl && !(t.dataset && t.dataset.i !== undefined)) t = t.parentNode;
         if (!t || t === boardEl) return;
@@ -535,12 +682,31 @@
     eraseBtn.addEventListener('click', erase);
     notesBtn.addEventListener('click', toggleNotes);
     hintBtn.addEventListener('click', hint);
+    pauseBtn.addEventListener('click', togglePause);
+    resumeBtn.addEventListener('click', resume);
+    pickOpenBtn.addEventListener('click', openPicker);
+    document.getElementById('sd-pick-close').addEventListener('click', closePicker);
+    document.getElementById('sd-pick-close2').addEventListener('click', closePicker);
+    document.getElementById('sd-pick-rand').addEventListener('click', function () {
+        var d = pickDiff;
+        closePicker();
+        newGame(d);
+    });
+    document.getElementById('sd-pick-clear').addEventListener('click', clearDone);
+    pickEl.addEventListener('click', function (ev) { if (ev.target === pickEl) closePicker(); });
 
     document.addEventListener('keydown', function (ev) {
         if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
         var t = ev.target;
         if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
         var k = ev.key;
+        if (pickerOpen) {
+            if (k === 'Escape') closePicker();
+            return;
+        }
+        if (k === 'p' || k === 'P') { togglePause(); return; }
+        if (k === 'Escape' && S.paused) { resume(); return; }
+        if (S.paused) return;
         if (k >= '1' && k <= '9') { place(Number(k)); ev.preventDefault(); return; }
         if (k === 'Backspace' || k === 'Delete' || k === '0') { erase(); ev.preventDefault(); return; }
         if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight') {
@@ -564,8 +730,8 @@
     });
     window.addEventListener('pagehide', save);
 
-    // ---------- 启动：有存档就续上，否则开一局简单的 ----------
-    (function boot() {
+    // ---------- 启动：先拉题库 JSON，再续存档或开一局简单的 ----------
+    function boot() {
         var saved = loadJSON(K_PROG, null);
         if (saved && BANK[saved.diff] && Array.isArray(saved.values) && saved.values.length === 81) {
             var rec = findRec(saved.diff, saved.id);
@@ -576,7 +742,21 @@
             }
         }
         newGame('easy', true);
-    })();
+    }
+
+    setTip(TIP_LOADING);
+    fetch(BANK_URL, { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (data) {
+            if (!data || !data.easy || !data.easy.length) throw new Error('bad data');
+            BANK = data;
+            BANK_LOADED = true;
+            renderHud();
+            boot();
+        })
+        .catch(function () {
+            setTip('题库加载失败，请刷新页面重试。');
+        });
 })();
 </script>
 {{- end }}
